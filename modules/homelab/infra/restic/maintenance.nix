@@ -1,8 +1,4 @@
-{
-  self,
-  lib,
-  ...
-}: {
+{lib, ...}: {
   flake.modules.nixos.restic-maintenance = {
     config,
     pkgs,
@@ -12,7 +8,7 @@
 
     backupCfg = config.internal.homelab.backups;
 
-    hasGatus = config.internal.homelab.gatus.pushUrl != null;
+    hasMonitoring = config.internal.homelab.monitoring.pushUrl != null;
 
     restic = getExe pkgs.restic;
     date = getExe' pkgs.coreutils "date";
@@ -24,8 +20,8 @@
       success,
       error ? null,
     }:
-      self.lib.gatus.mkPush {
-        inherit error pkgs success;
+      config.internal.homelab.monitoring.sendHeartbeat {
+        inherit error success;
         group = "backups";
         name = "nightly";
       };
@@ -55,7 +51,7 @@
 
       DURATION_MS=$(($(date +%s%3N) - START_TIME_MS))
 
-      ${optionalString hasGatus ''
+      ${optionalString hasMonitoring ''
         if [ "$status" = 0 ]; then
           ${ping {success = true;}} --duration "$DURATION_MS"ms
         else
@@ -68,15 +64,15 @@
       exit $status
     '';
 
-    gatusEndpoint = {
+    heartbeat = {
       group = "backups";
       heartbeatInterval = "25h";
     };
   in {
     config = mkIf (backupCfg != {}) {
-      internal.homelab.gatus.externalEndpoints = mkMerge [
-        (mapAttrs (_: _: gatusEndpoint) backupCfg)
-        {nightly = gatusEndpoint;}
+      internal.homelab.monitoring.heartbeats = mkMerge [
+        (mapAttrs (_: _: heartbeat) backupCfg)
+        {nightly = heartbeat;}
       ];
 
       systemd = {

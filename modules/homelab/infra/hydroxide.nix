@@ -11,7 +11,7 @@
     authFile = "${stateDir}/hydroxide/auth.json";
   in {
     imports = [
-      self.modules.nixos.gatus-options
+      self.modules.nixos.monitoring-options
       self.modules.nixos.impermanence-options
       self.modules.nixos.secrets
     ];
@@ -26,7 +26,7 @@
         }
       ];
 
-      homelab.gatus.endpoints.hydroxide = {
+      homelab.monitoring.probes.hydroxide = {
         conditions = ["[CONNECTED] == true"];
         group = "infrastructure";
         url = "tcp://host.containers.internal:${imapPort}";

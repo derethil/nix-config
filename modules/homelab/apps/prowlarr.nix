@@ -18,7 +18,7 @@ in {
     nixos = {
       imports = [
         self.modules.nixos.arr-network
-        self.modules.nixos.gatus-options
+        self.modules.nixos.monitoring-options
         self.modules.nixos.ingress
         self.modules.nixos.quadlet
         self.modules.nixos.restic
@@ -57,12 +57,12 @@ in {
           };
         };
 
-        gatus.endpoints.prowlarr = {};
-
         ingress.prowlarr = {
           inherit port subdomain;
           caddy.forwardAuth.enable = true;
         };
+
+        monitoring.probes.prowlarr = {};
       };
     };
 

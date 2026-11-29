@@ -9,7 +9,6 @@
 
   subdomain = "health";
   port = "20030";
-  internalPort = "8080";
 
   # TODO:
   # - Configure restic backups to send durations to Gatus along with status and error messages.
@@ -22,7 +21,7 @@ in {
 
     nixos = {config, ...}: {
       imports = [
-        self.modules.nixos.gatus-options
+        self.modules.nixos.monitoring-options
         self.modules.nixos.gatus-config-file
         self.modules.nixos.gatus-endpoints
         self.modules.nixos.ingress
@@ -48,14 +47,11 @@ in {
           };
         };
 
-        gatus = {
-          inherit internalPort;
-          pushUrl = config.internal.homelab.ingress.gatus.url;
-        };
-
         ingress.gatus = {
           inherit port subdomain;
         };
+
+        monitoring.serviceUrl = config.internal.homelab.ingress.gatus.url;
       };
 
       sops = {
@@ -77,23 +73,19 @@ in {
           owner = user;
         };
       };
-
-      assertions = [
-        {
-          assertion = config.internal.homelab.gatus.configFile != null;
-          message = "internal.homelab.gatus.configFile must be set to a valid path.";
-        }
-      ];
     };
 
     quadlet = {
       config,
+      pkgs,
       osConfig,
       ...
     }: let
       inherit (config.virtualisation.quadlet) pods;
 
       envFile = osConfig.sops.templates."gatus-env".path;
+      configFile = (pkgs.formats.yaml {}).generate "gatus.yaml" osConfig.internal.homelab.gatus;
+      internalPort = toString osConfig.internal.homelab.gatus.web.port;
     in {
       containers = {
         gatus-db = self.lib.quadlet.mkQuadletPostgresPod config "gatus" {
@@ -113,7 +105,7 @@ in {
             pull = "newer";
 
             volumes = [
-              "${osConfig.internal.homelab.gatus.configFile}:/config/config.yaml:ro"
+              "${configFile}:/config/config.yaml:ro"
             ];
           };
 

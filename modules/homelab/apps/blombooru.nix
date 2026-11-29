@@ -32,7 +32,7 @@ in {
       ...
     }: {
       imports = [
-        self.modules.nixos.gatus-options
+        self.modules.nixos.monitoring-options
         self.modules.nixos.ingress
         self.modules.nixos.quadlet
         self.modules.nixos.restic
@@ -70,11 +70,11 @@ in {
           };
         };
 
-        gatus.endpoints.blombooru = {};
-
         ingress.blombooru = {
           inherit port subdomain;
         };
+
+        monitoring.probes.blombooru = {};
       };
 
       sops = {

@@ -12,12 +12,12 @@
     key = "blocky";
 
     imports = [
-      self.modules.nixos.gatus-options
+      self.modules.nixos.monitoring-options
       self.modules.generic.homelab-options
     ];
 
     config = {
-      internal.homelab.gatus.endpoints = mkIf (mappedHosts != []) {
+      internal.homelab.monitoring.probes = mkIf (mappedHosts != []) {
         blocky = {
           conditions = [
             "[DNS_RCODE] == NOERROR"

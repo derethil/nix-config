@@ -20,7 +20,7 @@ in {
       url = config.internal.homelab.ingress.pocket-id.url;
     in {
       imports = [
-        self.modules.nixos.gatus-options
+        self.modules.nixos.monitoring-options
         self.modules.nixos.ingress
         self.modules.nixos.oidc-options
         self.modules.nixos.quadlet
@@ -47,11 +47,11 @@ in {
           };
         };
 
-        gatus.endpoints.pocket-id.group = "infrastructure";
-
         ingress.pocket-id = {
           inherit port subdomain;
         };
+
+        monitoring.probes.pocket-id.group = "infrastructure";
 
         oidc = {
           discoveryUrl = "${url}/.well-known/openid-configuration";

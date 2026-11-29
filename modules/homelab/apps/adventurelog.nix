@@ -18,7 +18,7 @@ in {
 
     nixos = {config, ...}: {
       imports = [
-        self.modules.nixos.gatus-options
+        self.modules.nixos.monitoring-options
         self.modules.nixos.ingress
         self.modules.nixos.quadlet
         self.modules.nixos.restic
@@ -44,11 +44,11 @@ in {
           };
         };
 
-        gatus.endpoints.adventurelog = {};
-
         ingress.adventurelog = {
           inherit port subdomain;
         };
+
+        monitoring.probes.adventurelog = {};
       };
 
       sops = {

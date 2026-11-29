@@ -28,7 +28,7 @@ in {
 
     nixos = {config, ...}: {
       imports = [
-        self.modules.nixos.gatus-options
+        self.modules.nixos.monitoring-options
         self.modules.nixos.hydroxide
         self.modules.nixos.ingress
         self.modules.nixos.oidc-options
@@ -56,11 +56,11 @@ in {
           };
         };
 
-        gatus.endpoints.paperless = {};
-
         ingress.paperless = {
           inherit port subdomain;
         };
+
+        monitoring.probes.paperless = {};
       };
 
       sops = {

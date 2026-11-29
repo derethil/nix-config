@@ -14,7 +14,7 @@ in {
 
     nixos = {
       imports = [
-        self.modules.nixos.gatus-options
+        self.modules.nixos.monitoring-options
         self.modules.nixos.ingress
         self.modules.nixos.quadlet
         self.modules.nixos.restic
@@ -51,11 +51,11 @@ in {
           };
         };
 
-        gatus.endpoints.audiobookshelf = {};
-
         ingress.audiobookshelf = {
           inherit port subdomain;
         };
+
+        monitoring.probes.audiobookshelf = {};
       };
     };
 

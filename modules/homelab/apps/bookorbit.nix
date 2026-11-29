@@ -28,7 +28,7 @@ in {
     nixos = {config, ...}: {
       imports = [
         self.modules.nixos.arr-network
-        self.modules.nixos.gatus-options
+        self.modules.nixos.monitoring-options
         self.modules.nixos.ingress
         self.modules.nixos.quadlet
         self.modules.nixos.restic
@@ -54,11 +54,11 @@ in {
           };
         };
 
-        gatus.endpoints.bookorbit = {};
-
         ingress.bookorbit = {
           inherit port subdomain;
         };
+
+        monitoring.probes.bookorbit = {};
       };
 
       sops = {

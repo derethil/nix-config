@@ -12,7 +12,7 @@
 
     cfg = config.internal.homelab.backups;
 
-    hasGatus = config.internal.homelab.gatus.pushUrl != null;
+    hasMonitoring = config.internal.homelab.monitoring.pushUrl != null;
 
     stagingRoot = "/var/lib/restic/staging";
 
@@ -28,8 +28,8 @@
       success,
       error ? null,
     }:
-      self.lib.gatus.mkPush {
-        inherit error name pkgs success;
+      config.internal.homelab.monitoring.sendHeartbeat {
+        inherit error name success;
         group = "backups";
       };
 
@@ -72,7 +72,7 @@
 
         rm -rf ${stagingDir name}
 
-        ${optionalString hasGatus ''
+        ${optionalString hasMonitoring ''
           if [ "$EXIT_STATUS" = "0" ]; then
             ${ping {
             inherit name;

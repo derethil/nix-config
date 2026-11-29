@@ -1,25 +1,47 @@
-{
+{self, ...}: {
   flake.modules.nixos.gatus-config-file = {
     config,
     lib,
-    pkgs,
     ...
   }: let
-    inherit (lib) assertMsg filterAttrs mapAttrsToList toInt;
-
-    cfg = config.internal.homelab.gatus;
-    inherit (cfg) internalPort;
+    inherit (lib) assertMsg attrValues concatMap filterAttrs mapAttrsToList mkOption types unique;
 
     ntfyAlert = [{type = "ntfy";}];
 
-    resolveUrl = name: endpoint:
-      if endpoint.url != null
-      then endpoint.url
-      else
-        assert assertMsg (config.internal.homelab.ingress ? ${name})
-        "gatus.endpoints.${name}: set `url`, or add an ingress service named `${name}` to derive it from"; "${config.internal.homelab.ingress.${name}.url}${endpoint.path}";
+    collectChecks = hostname: monitoring: {
+      inherit hostname;
+      heartbeats = attrValues monitoring.heartbeats;
+      probes = attrValues monitoring.probes;
+    };
+
+    hostChecks = mapAttrsToList collectChecks config.internal.homelab.monitoring.sources;
+
+    renderProbe = hostname: endpoint:
+      filterAttrs (_: value: value != null) {
+        inherit (endpoint) conditions dns interval name url;
+        alerts = ntfyAlert;
+        group = self.lib.gatus.hostGroup hostname endpoint.group;
+      };
+
+    renderHeartbeat = hostname: endpoint: {
+      inherit (endpoint) name;
+      alerts = ntfyAlert;
+      group = self.lib.gatus.hostGroup hostname endpoint.group;
+      heartbeat.interval = endpoint.heartbeatInterval;
+      token = "\${GATUS_TOKEN}";
+    };
+
+    probes = concatMap (host: map (renderProbe host.hostname) host.probes) hostChecks;
+    heartbeats = concatMap (host: map (renderHeartbeat host.hostname) host.heartbeats) hostChecks;
+    endpointKeys = map (endpoint: self.lib.gatus.endpointKey endpoint.group endpoint.name) (probes ++ heartbeats);
   in {
-    config.internal.homelab.gatus.configFile = (pkgs.formats.yaml {}).generate "gatus.yaml" {
+    options.internal.homelab.gatus = mkOption {
+      description = "Gatus configuration rendered as YAML by its container module.";
+      type = types.attrsOf types.anything;
+    };
+
+    config.internal.homelab.gatus = assert assertMsg (builtins.length endpointKeys == builtins.length (unique endpointKeys))
+    "gatus: endpoint groups and names must produce unique keys across all hosts"; {
       alerting.ntfy = {
         click = config.internal.homelab.ingress.gatus.url;
 
@@ -37,25 +59,8 @@
         target = "1.1.1.1:53";
       };
 
-      endpoints =
-        mapAttrsToList (
-          name: endpoint:
-            filterAttrs (_: v: v != null) {
-              inherit (endpoint) conditions dns group interval name;
-              alerts = ntfyAlert;
-              url = resolveUrl name endpoint;
-            }
-        )
-        cfg.endpoints;
-
-      external-endpoints =
-        mapAttrsToList (_: endpoint: {
-          inherit (endpoint) group name;
-          alerts = ntfyAlert;
-          heartbeat.interval = endpoint.heartbeatInterval;
-          token = "\${GATUS_TOKEN}";
-        })
-        cfg.externalEndpoints;
+      endpoints = probes;
+      external-endpoints = heartbeats;
 
       storage = {
         path = "postgres://gatus:\${POSTGRES_PASSWORD}@localhost:5432/gatus?sslmode=disable";
@@ -63,7 +68,7 @@
       };
 
       ui.default-sort-by = "group";
-      web.port = toInt internalPort;
+      web.port = 8080;
     };
   };
 }

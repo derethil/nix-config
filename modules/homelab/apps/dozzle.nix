@@ -22,7 +22,7 @@ in {
 
       nixos = {config, ...}: {
         imports = [
-          self.modules.nixos.gatus-options
+          self.modules.nixos.monitoring-options
           self.modules.nixos.ingress
           self.modules.nixos.oidc-options
           self.modules.nixos.quadlet
@@ -41,11 +41,11 @@ in {
             };
           };
 
-          gatus.endpoints.dozzle = {};
-
           ingress.dozzle = {
             inherit port subdomain;
           };
+
+          monitoring.probes.dozzle = {};
         };
 
         sops = {
