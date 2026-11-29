@@ -6,13 +6,12 @@
   inherit (lib) getExe mkIf mkMerge mkOption removeSuffix types;
   inherit (self.lib.podman) socket svc user volume;
 
+  subdomain = "logs";
+  hostPort = 20110;
+
   appImage = "ghcr.io/amir20/dozzle";
   appVersion = "v11.5.0";
   appDigest = "sha256:74600d62dd73a72a5d36fbd0c98af649203df921d74310b7ed383ef63392358e";
-
-  subdomain = "logs";
-  port = "20110";
-  internalPort = "8080";
 
   groupLabel = "dev.dozzle.group";
 in {
@@ -41,8 +40,8 @@ in {
             };
           };
 
-          ingress.dozzle = {
-            inherit port subdomain;
+          ingress.services.dozzle = {
+            inherit hostPort subdomain;
           };
 
           monitoring.probes.dozzle = {};
@@ -115,7 +114,12 @@ in {
           };
         };
 
-        pods.dozzle = self.lib.quadlet.mkQuadletPod port internalPort;
+        pods.dozzle = self.lib.quadlet.publishedPod {
+          inherit hostPort;
+          inherit (osConfig.internal.homelab.containers) bindAddresses;
+          containerPort = 8080;
+        };
+
         volumes.dozzle-data = {};
       };
     })
@@ -127,12 +131,9 @@ in {
           pkgs,
           ...
         }: let
-          url = "https://${subdomain}.${config.internal.homelab.domain}/api/mcp";
+          url = "https://${subdomain}.${self.homelab.domain}/api/mcp";
         in {
-          imports = [
-            self.modules.generic.homelab-options
-            self.modules.homeManager.mcp
-          ];
+          imports = [self.modules.homeManager.mcp];
 
           programs.mcp.servers.dozzle.command = toString (pkgs.writeShellScript "dozzle-mcp" ''
             TOKEN=$(cat ${config.sops.secrets."serve/dozzle/mcp_token".path})

@@ -1,11 +1,10 @@
 {self, ...}: let
+  subdomain = "audio";
+  hostPort = 20100;
+
   appImage = "ghcr.io/advplyr/audiobookshelf";
   appVersion = "2.38.0";
   appDigest = "sha256:60064c23f32fd9099fd39e82c5132c51701d1221135bbca04cd099b589e1edc3";
-
-  subdomain = "audio";
-  port = "20100";
-  internalPort = "80";
 
   inherit (self.lib.podman) svc volume;
 in {
@@ -51,15 +50,19 @@ in {
           };
         };
 
-        ingress.audiobookshelf = {
-          inherit port subdomain;
+        ingress.services.audiobookshelf = {
+          inherit hostPort subdomain;
         };
 
         monitoring.probes.audiobookshelf = {};
       };
     };
 
-    quadlet = {config, ...}: let
+    quadlet = {
+      config,
+      osConfig,
+      ...
+    }: let
       inherit (config.virtualisation.quadlet) pods;
     in {
       containers.audiobookshelf-web = {
@@ -91,7 +94,11 @@ in {
         unitConfig.Description = "Audiobookshelf Audiobook & Podcast Server";
       };
 
-      pods.audiobookshelf = self.lib.quadlet.mkQuadletPod port internalPort;
+      pods.audiobookshelf = self.lib.quadlet.publishedPod {
+        inherit hostPort;
+        inherit (osConfig.internal.homelab.containers) bindAddresses;
+        containerPort = 80;
+      };
 
       volumes = {
         audiobookshelf-audiobooks = {};

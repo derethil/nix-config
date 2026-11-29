@@ -3,16 +3,13 @@
   lib,
   ...
 }: let
-  inherit (lib) mkOption toInt types;
+  inherit (lib) mkEnableOption mkOption types;
 in {
-  flake.modules.nixos.ingress-options = {config, ...}: let
-    inherit (config.internal.homelab) domain;
-  in {
+  flake.modules.nixos.ingress-options = {
     key = "ingress-options";
-    imports = [self.modules.generic.homelab-options];
 
-    options.internal.homelab = {
-      authMiddleware = mkOption {
+    options.internal.homelab.ingress = {
+      auth.forwardAuth = mkOption {
         default = null;
         description = "Forward-auth middleware that forwardAuth.enable services are gated behind. Populated by an auth provider module (e.g. oauth2-proxy); null when no provider is present.";
 
@@ -25,7 +22,7 @@ in {
             };
 
             endpoint = mkOption {
-              description = "host:port Caddy sends the forward_auth subrequest to.";
+              description = "host:port the proxy sends authentication subrequests to.";
               type = types.str;
             };
 
@@ -40,16 +37,44 @@ in {
             };
 
             uri = mkOption {
-              description = "Request URI Caddy queries on the endpoint to verify the session.";
+              description = "Request URI the proxy queries on the endpoint to verify the session.";
               type = types.str;
             };
           };
         });
       };
 
-      ingress = mkOption {
+      proxy = {
+        enable = mkEnableOption "the ingress proxy on this host for local and explicitly imported HTTP services";
+
+        dnsRecordAddresses = mkOption {
+          description = "Proxy addresses returned for ingress DNS records.";
+          type = types.nonEmptyListOf types.str;
+        };
+
+        remoteSources = mkOption {
+          default = {};
+          description = "Other hosts whose services this proxy publishes.";
+
+          type = types.attrsOf (types.submodule {
+            options = {
+              services = mkOption {
+                description = "Evaluated ingress.services from the remote host.";
+                type = types.attrsOf types.raw;
+              };
+
+              upstreamAddress = mkOption {
+                description = "Address the proxy uses to reach this host.";
+                type = types.str;
+              };
+            };
+          });
+        };
+      };
+
+      services = mkOption {
         default = {};
-        description = "Homelab services to route: each gets a DNS record and a reverse proxy.";
+        description = "Services published by this host. Declaring a service does not enable a proxy.";
 
         type = types.attrsOf (types.submodule ({
           config,
@@ -57,22 +82,10 @@ in {
           ...
         }: {
           options = {
-            address = mkOption {
-              default = "127.0.0.1";
-              description = "Address of the reverse proxy upstream (defaults to the local host).";
-              type = types.str;
-            };
-
-            caddy = {
-              extraConfig = mkOption {
-                default = "";
-                description = "Extra Caddyfile directives appended inside the generated vhost (e.g. basic_auth, forward_auth, headers).";
-                type = types.lines;
-              };
-
+            auth = {
               forwardAuth.enable = mkOption {
                 default = false;
-                description = "Gate this service behind the configured authMiddleware via forward_auth.";
+                description = "Gate this service behind the configured ingress.auth.forwardAuth provider via forward_auth.";
                 type = types.bool;
               };
 
@@ -97,21 +110,27 @@ in {
               };
             };
 
+            caddy.extraConfig = mkOption {
+              default = "";
+              description = "Extra Caddyfile directives appended inside the generated vhost (e.g. basic_auth, forward_auth, headers). @upstream@ expands to this route's resolved host:port.";
+              type = types.lines;
+            };
+
             fqdn = mkOption {
-              default = "${config.subdomain}.${domain}";
+              default = "${config.subdomain}.${self.homelab.domain}";
               description = "Fully-qualified hostname (subdomain.domain). Derived; do not set.";
               readOnly = true;
               type = types.str;
             };
 
-            port = mkOption {
-              description = "Port the reverse proxy forwards to (declared as a string, validated as a port).";
-              type = types.coercedTo types.str toInt types.port;
+            hostPort = mkOption {
+              description = "Port on the service host that the proxy connects to.";
+              type = types.port;
             };
 
             subdomain = mkOption {
               default = name;
-              description = "Subdomain under internal.homelab.domain (defaults to the attribute name).";
+              description = "Subdomain under the shared homelab domain (defaults to the attribute name).";
               type = types.str;
             };
 

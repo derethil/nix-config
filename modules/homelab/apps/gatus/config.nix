@@ -40,10 +40,9 @@
       type = types.attrsOf types.anything;
     };
 
-    config.internal.homelab.gatus = assert assertMsg (builtins.length endpointKeys == builtins.length (unique endpointKeys))
-    "gatus: endpoint groups and names must produce unique keys across all hosts"; {
+    config.internal.homelab.gatus = assert assertMsg (builtins.length endpointKeys == builtins.length (unique endpointKeys)) "gatus: endpoint groups and names must produce unique keys across all hosts"; {
       alerting.ntfy = {
-        click = config.internal.homelab.ingress.gatus.url;
+        click = config.internal.homelab.ingress.services.gatus.url;
 
         default-alert = {
           failure-threshold = 3;

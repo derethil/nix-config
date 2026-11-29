@@ -32,7 +32,15 @@ in {
           self.modules.nixos.time
         ];
 
-        options.virtualisation.quadlet.containers = containers config.time.timeZone;
+        options = {
+          internal.homelab.containers.bindAddresses = mkOption {
+            default = ["127.0.0.1"];
+            description = "Host addresses for published container ports.";
+            type = types.listOf types.str;
+          };
+
+          virtualisation.quadlet.containers = containers config.time.timeZone;
+        };
 
         config = {
           home-manager.users.${user} = {
@@ -62,19 +70,6 @@ in {
           }
           overrides
         ];
-
-      mkQuadletPod = port: internalPort: mkQuadletPod' port internalPort {};
-
-      mkQuadletPod' = port: internalPort: options:
-        recursiveUpdate {
-          autoStart = true;
-
-          podConfig = {
-            exitPolicy = "continue";
-            publishPorts = ["127.0.0.1:${port}:${internalPort}"];
-          };
-        }
-        options;
 
       mkQuadletPostgresPod = config: podName: options: let
         inherit (config.virtualisation.quadlet) pods;
@@ -112,6 +107,26 @@ in {
           unitConfig.Description = "${podName} postgreSQL database";
         }
         (removeAttrs options ["containerConfig"]);
+
+      publishedPod = {
+        bindAddresses,
+        containerPort,
+        hostPort,
+      }: let
+        portBinding = address: let
+          host =
+            if lib.hasInfix ":" address
+            then "[${address}]"
+            else address;
+        in "${host}:${toString hostPort}:${toString containerPort}";
+      in {
+        autoStart = true;
+
+        podConfig = {
+          exitPolicy = "continue";
+          publishPorts = map portBinding bindAddresses;
+        };
+      };
     };
   };
 }

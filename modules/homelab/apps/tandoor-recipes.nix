@@ -5,6 +5,10 @@
 }: let
   inherit (lib) mkMerge;
 
+  subdomain = "recipes";
+  hostPort = 20010;
+  containerPort = 8080;
+
   appImage = "docker.io/vabene1111/recipes";
   appVersion = "2.7.6";
   appDigest = "sha256:6c467bf484044a0305ff39bed5badb48b58bb963d4276fc248e101921151895b";
@@ -12,10 +16,6 @@
   postgresImage = "docker.io/library/postgres";
   postgresVersion = "19.0-alpine";
   postgresDigest = "sha256:cac45fb483caee3668946088a1c0532db89d5285c28dbfeac889b4068296e06f";
-
-  subdomain = "recipes";
-  port = "20010";
-  internalPort = "8080";
 
   inherit (self.lib.podman) svc user volume;
 in {
@@ -51,13 +51,13 @@ in {
           };
         };
 
-        ingress.tandoor = {
-          inherit port subdomain;
+        ingress.services.tandoor = {
+          inherit hostPort subdomain;
 
           # HACK: Tandoor hardcodes its post-logout redirect, but logs out on GET. Hit both on the logout endpoint
           caddy.extraConfig = ''
             handle /accounts/logout* {
-              forward_auth 127.0.0.1:${port} {
+              forward_auth @upstream@ {
                 uri /accounts/logout/
                 @done status 2xx 3xx
                 handle_response @done {
@@ -106,7 +106,7 @@ in {
     }: let
       inherit (config.virtualisation.quadlet) pods;
 
-      host = "${subdomain}.${osConfig.internal.homelab.domain}";
+      host = "${subdomain}.${self.homelab.domain}";
       envFile = osConfig.sops.templates."tandoor-recipes-env".path;
     in {
       containers = {
@@ -119,7 +119,7 @@ in {
 
         tandoor-web = {
           containerConfig = mkMerge [
-            (self.lib.quadlet.mkHealthCheck "wget --spider -q http://localhost:${internalPort}/" {})
+            (self.lib.quadlet.mkHealthCheck "wget --spider -q http://localhost:${toString containerPort}/" {})
 
             {
               addCapabilities = [
@@ -143,7 +143,7 @@ in {
                 SOCIALACCOUNT_EMAIL_VERIFICATION = "none";
                 SOCIALACCOUNT_ONLY = "1";
                 SOCIAL_PROVIDERS = "allauth.socialaccount.providers.openid_connect";
-                TANDOOR_PORT = internalPort;
+                TANDOOR_PORT = toString containerPort;
               };
 
               image = "${appImage}:${appVersion}@${appDigest}";
@@ -168,7 +168,10 @@ in {
         };
       };
 
-      pods.tandoor = self.lib.quadlet.mkQuadletPod port internalPort;
+      pods.tandoor = self.lib.quadlet.publishedPod {
+        inherit containerPort hostPort;
+        inherit (osConfig.internal.homelab.containers) bindAddresses;
+      };
 
       volumes = {
         tandoor-db = {};

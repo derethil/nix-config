@@ -5,6 +5,10 @@
 }: let
   inherit (lib) mkMerge;
 
+  subdomain = "documents";
+  hostPort = 20050;
+  containerPort = 8000;
+
   appImage = "ghcr.io/paperless-ngx/paperless-ngx";
   appVersion = "3.5.1";
   appDigest = "sha256:8508853b8a0f8394074260957d0be186c8c64f346973b24a7583de4580f306b9";
@@ -16,10 +20,6 @@
   valkeyImage = "docker.io/valkey/valkey";
   valkeyVersion = "9.2.0-alpine";
   valkeyDigest = "sha256:c8e2d17498838af5d91e12eb7c11220b3434a7b7131a333e3af52ad5e0b80882";
-
-  subdomain = "documents";
-  port = "20050";
-  internalPort = "8000";
 
   inherit (self.lib.podman) svc user volume;
 in {
@@ -56,8 +56,8 @@ in {
           };
         };
 
-        ingress.paperless = {
-          inherit port subdomain;
+        ingress.services.paperless = {
+          inherit hostPort subdomain;
         };
 
         monitoring.probes.paperless = {};
@@ -97,7 +97,7 @@ in {
     }: let
       inherit (config.virtualisation.quadlet) pods;
 
-      host = "${subdomain}.${osConfig.internal.homelab.domain}";
+      host = "${subdomain}.${self.homelab.domain}";
       envFile = osConfig.sops.templates."paperless-ngx-env".path;
     in {
       containers = {
@@ -128,7 +128,7 @@ in {
 
         paperless-web = {
           containerConfig = mkMerge [
-            (self.lib.quadlet.mkHealthCheck "curl -f -s -o /dev/null http://localhost:${internalPort}/" {})
+            (self.lib.quadlet.mkHealthCheck "curl -f -s -o /dev/null http://localhost:${toString containerPort}/" {})
 
             {
               addCapabilities = [
@@ -181,7 +181,10 @@ in {
         };
       };
 
-      pods.paperless = self.lib.quadlet.mkQuadletPod port internalPort;
+      pods.paperless = self.lib.quadlet.publishedPod {
+        inherit containerPort hostPort;
+        inherit (osConfig.internal.homelab.containers) bindAddresses;
+      };
 
       volumes = {
         paperless-broker = {};

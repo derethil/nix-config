@@ -1,4 +1,7 @@
 {self, ...}: let
+  subdomain = "health";
+  hostPort = 20030;
+
   appImage = "docker.io/twinproduction/gatus";
   appVersion = "v5.38.0";
   appDigest = "sha256:085ed63da963728965d00a3c78aa6167e3bf135218485b893201758e079e8415";
@@ -6,9 +9,6 @@
   postgresImage = "docker.io/library/postgres";
   postgresVersion = "19.0-alpine";
   postgresDigest = "sha256:cac45fb483caee3668946088a1c0532db89d5285c28dbfeac889b4068296e06f";
-
-  subdomain = "health";
-  port = "20030";
 
   # TODO:
   # - Configure restic backups to send durations to Gatus along with status and error messages.
@@ -47,11 +47,11 @@ in {
           };
         };
 
-        ingress.gatus = {
-          inherit port subdomain;
+        ingress.services.gatus = {
+          inherit hostPort subdomain;
         };
 
-        monitoring.serviceUrl = config.internal.homelab.ingress.gatus.url;
+        monitoring.serviceUrl = config.internal.homelab.ingress.services.gatus.url;
       };
 
       sops = {
@@ -85,7 +85,7 @@ in {
 
       envFile = osConfig.sops.templates."gatus-env".path;
       configFile = (pkgs.formats.yaml {}).generate "gatus.yaml" osConfig.internal.homelab.gatus;
-      internalPort = toString osConfig.internal.homelab.gatus.web.port;
+      containerPort = osConfig.internal.homelab.gatus.web.port;
     in {
       containers = {
         gatus-db = self.lib.quadlet.mkQuadletPostgresPod config "gatus" {
@@ -119,7 +119,11 @@ in {
         };
       };
 
-      pods.gatus = self.lib.quadlet.mkQuadletPod port internalPort;
+      pods.gatus = self.lib.quadlet.publishedPod {
+        inherit containerPort hostPort;
+        inherit (osConfig.internal.homelab.containers) bindAddresses;
+      };
+
       volumes.gatus-db = {};
     };
   };

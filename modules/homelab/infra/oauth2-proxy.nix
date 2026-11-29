@@ -4,9 +4,8 @@
   ...
 }: {
   flake.modules.nixos.oauth2-proxy = {config, ...}: let
-    inherit (config.internal.homelab) addresses domain oidc;
-
-    anyProtected = self.lib.homelab.anyProtected config;
+    inherit (config.internal.homelab) ingress oidc;
+    inherit (self.homelab) domain;
 
     port = "4180";
     subdomain = "oauth";
@@ -19,13 +18,13 @@
     key = "oauth2-proxy";
 
     imports = [
-      self.modules.nixos.ingress
+      self.modules.nixos.ingress-options
       self.modules.nixos.oidc-options
       self.modules.nixos.secrets
     ];
 
-    config = lib.mkIf anyProtected {
-      internal.homelab.authMiddleware = {
+    config = lib.mkIf config.services.oauth2-proxy.enable {
+      internal.homelab.ingress.auth.forwardAuth = {
         inherit signInUrl signOutUrl;
         copyHeaders = ["X-Auth-Request-User" "X-Auth-Request-Email"];
         endpoint = "127.0.0.1:${port}";
@@ -33,7 +32,7 @@
       };
 
       services = {
-        blocky.settings.customDNS.mapping.${host} = lib.concatStringsSep "," addresses;
+        blocky.settings.customDNS.mapping.${host} = lib.concatStringsSep "," ingress.proxy.dnsRecordAddresses;
 
         caddy.virtualHosts.${host}.extraConfig = ''
           handle /logout {
@@ -46,7 +45,6 @@
         '';
 
         oauth2-proxy = {
-          enable = true;
           cookie.domain = ".${domain}";
           email.domains = ["*"];
 

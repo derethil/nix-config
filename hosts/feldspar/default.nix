@@ -5,6 +5,7 @@
   ...
 }: let
   inherit (self.lib) mergeModules;
+  inherit (self.hosts.feldspar) ip;
 
   flakeRoot = "/home/derethil/.config/nix-config";
 
@@ -117,12 +118,9 @@ in {
           };
 
           homelab = {
-            addresses = [
-              "192.168.1.9"
-              "100.83.177.95"
-            ];
-
-            domain = "lumelle.me";
+            blocky.probeAddress = ip.tailscale;
+            hydroxide.probeAddress = ip.tailscale;
+            ingress.proxy.dnsRecordAddresses = [ip.lan ip.tailscale];
           };
 
           services = {
@@ -179,8 +177,6 @@ in {
             coolantSensor = "/sys/class/hwmon/hwmon6/temp2_input";
             pciDevice = "0000:03:00.0";
           };
-
-          homelab.domain = "lumelle.me";
 
           services.remote-pull.targets = [
             {

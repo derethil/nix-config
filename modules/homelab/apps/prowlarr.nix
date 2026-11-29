@@ -1,11 +1,14 @@
-{self, ...}: let
+{
+  self,
+  lib,
+  ...
+}: let
+  subdomain = "index";
+  hostPort = 20070;
+
   appImage = "lscr.io/linuxserver/prowlarr";
   appVersion = "3.0.2";
   appDigest = "sha256:45117ba8439e2337a92ffe38a451a4dafc0be771754d05d88cdf102419d09646";
-
-  subdomain = "index";
-  port = "20070";
-  internalPort = "9696";
 
   puid = "1000";
   pgid = "1000";
@@ -57,16 +60,20 @@ in {
           };
         };
 
-        ingress.prowlarr = {
-          inherit port subdomain;
-          caddy.forwardAuth.enable = true;
+        ingress.services.prowlarr = {
+          inherit hostPort subdomain;
+          auth.forwardAuth.enable = true;
         };
 
         monitoring.probes.prowlarr = {};
       };
     };
 
-    quadlet = {config, ...}: let
+    quadlet = {
+      config,
+      osConfig,
+      ...
+    }: let
       inherit (config.virtualisation.quadlet) networks pods;
     in {
       containers.prowlarr-web = {
@@ -97,9 +104,14 @@ in {
         unitConfig.Description = "Prowlarr Indexer Manager";
       };
 
-      pods.prowlarr = self.lib.quadlet.mkQuadletPod' port internalPort {
-        podConfig.networks = [networks.arr.ref];
-      };
+      pods.prowlarr = lib.mkMerge [
+        (self.lib.quadlet.publishedPod {
+          inherit hostPort;
+          inherit (osConfig.internal.homelab.containers) bindAddresses;
+          containerPort = 9696;
+        })
+        {podConfig.networks = [networks.arr.ref];}
+      ];
 
       volumes.prowlarr-config = {};
     };

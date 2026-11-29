@@ -1,4 +1,8 @@
 {self, ...}: let
+  subdomain = "travel";
+  hostPort = 20080;
+  containerPort = 80;
+
   appImage = "ghcr.io/seanmorley15/adventurelog";
   appVersion = "v0.13.1";
   appDigest = "sha256:67ff66e4a2b46b3ca4806a3ecb47cb71c42443ea2d88c18e1ea3dba3ae0d2cf5";
@@ -6,10 +10,6 @@
   postgisImage = "docker.io/postgis/postgis";
   postgisVersion = "16-3.5";
   postgisDigest = "sha256:94146ac37bc61e2322f88016056c5920729cb8c64c8542ed590af8fc2abdac07";
-
-  subdomain = "travel";
-  port = "20080";
-  internalPort = "80";
 
   inherit (self.lib.podman) svc user volume;
 in {
@@ -44,8 +44,8 @@ in {
           };
         };
 
-        ingress.adventurelog = {
-          inherit port subdomain;
+        ingress.services.adventurelog = {
+          inherit hostPort subdomain;
         };
 
         monitoring.probes.adventurelog = {};
@@ -81,7 +81,7 @@ in {
     }: let
       inherit (config.virtualisation.quadlet) pods;
 
-      url = "https://${subdomain}.${osConfig.internal.homelab.domain}";
+      url = "https://${subdomain}.${self.homelab.domain}";
       envFile = osConfig.sops.templates."adventurelog-env".path;
     in {
       containers = {
@@ -114,7 +114,7 @@ in {
               FORCE_SOCIALACCOUNT_LOGIN = "True";
               ORIGIN = url;
               PGHOST = "localhost";
-              PORT = internalPort;
+              PORT = toString containerPort;
               SITE_URL = url;
               SOCIALACCOUNT_ALLOW_SIGNUP = "True";
             };
@@ -136,7 +136,10 @@ in {
         };
       };
 
-      pods.adventurelog = self.lib.quadlet.mkQuadletPod port internalPort;
+      pods.adventurelog = self.lib.quadlet.publishedPod {
+        inherit containerPort hostPort;
+        inherit (osConfig.internal.homelab.containers) bindAddresses;
+      };
 
       volumes = {
         adventurelog-db = {};

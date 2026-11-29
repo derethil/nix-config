@@ -95,7 +95,7 @@ in {
 
             url = mkOption {
               default = let
-                services = hostConfig.internal.homelab.ingress or {};
+                services = hostConfig.internal.homelab.ingress.services or {};
               in
                 assert assertMsg (services ? ${name})
                 "monitoring: ${hostConfig.networking.hostName}.${name} needs a URL or matching ingress service"; "${services.${name}.url}${config.path}";

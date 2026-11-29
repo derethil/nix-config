@@ -5,6 +5,10 @@
 }: let
   inherit (lib) getExe' mkMerge;
 
+  subdomain = "stash";
+  hostPort = 20020;
+  containerPort = 8000;
+
   appImage = "ghcr.io/mrblomblo/blombooru";
   appVersion = "2.0.0";
   appDigest = "sha256:c2f52e55b289c6b25edc88bf9b4546319d30278bd207220ffa7b0aa4abfcb6fb";
@@ -16,10 +20,6 @@
   redisImage = "docker.io/library/redis";
   redisVersion = "8.10.3-alpine";
   redisDigest = "sha256:7958cfbb9d152f87dadfbc89f1b0b15938f0b81ff8982feb327476f4911935c3";
-
-  subdomain = "stash";
-  port = "20020";
-  internalPort = "8000";
 
   inherit (self.lib.podman) asUser svc user volume;
 in {
@@ -70,8 +70,8 @@ in {
           };
         };
 
-        ingress.blombooru = {
-          inherit port subdomain;
+        ingress.services.blombooru = {
+          inherit hostPort subdomain;
         };
 
         monitoring.probes.blombooru = {};
@@ -147,7 +147,7 @@ in {
 
             environments = {
               APP_NAME = "Blombooru";
-              APP_PORT = internalPort;
+              APP_PORT = toString containerPort;
               # cache WD tagger models in the persisted data volume so they
               # survive container recreation instead of re-downloading
               HF_HOME = "/app/data/huggingface";
@@ -157,7 +157,7 @@ in {
               REDIS_ENABLED = "true";
               REDIS_HOST = "localhost";
               REDIS_PORT = "6379";
-              UVICORN_PORT = internalPort;
+              UVICORN_PORT = toString containerPort;
             };
 
             image = "${appImage}:${appVersion}@${appDigest}";
@@ -181,7 +181,10 @@ in {
         };
       };
 
-      pods.blombooru = self.lib.quadlet.mkQuadletPod port internalPort;
+      pods.blombooru = self.lib.quadlet.publishedPod {
+        inherit containerPort hostPort;
+        inherit (osConfig.internal.homelab.containers) bindAddresses;
+      };
 
       volumes = {
         blombooru-data = {};

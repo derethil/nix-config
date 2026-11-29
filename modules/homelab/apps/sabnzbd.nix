@@ -1,11 +1,14 @@
-{self, ...}: let
+{
+  self,
+  lib,
+  ...
+}: let
+  subdomain = "index.sabnzbd";
+  hostPort = 20090;
+
   appImage = "lscr.io/linuxserver/sabnzbd";
   appVersion = "5.1.3";
   appDigest = "sha256:d225bbab93f54784c115a3b1d89711e469b1969c9f32aa6ebb11fb03b5804431";
-
-  subdomain = "index.sabnzbd";
-  port = "20090";
-  internalPort = "8080";
 
   puid = "1000";
   pgid = "1000";
@@ -35,16 +38,20 @@ in {
           };
         };
 
-        ingress.sabnzbd = {
-          inherit port subdomain;
-          caddy.forwardAuth.enable = true;
+        ingress.services.sabnzbd = {
+          inherit hostPort subdomain;
+          auth.forwardAuth.enable = true;
         };
 
         monitoring.probes.sabnzbd = {};
       };
     };
 
-    quadlet = {config, ...}: let
+    quadlet = {
+      config,
+      osConfig,
+      ...
+    }: let
       inherit (config.virtualisation.quadlet) networks pods;
     in {
       containers.sabnzbd-web = {
@@ -80,9 +87,14 @@ in {
         unitConfig.Description = "SABnzbd Usenet Downloader";
       };
 
-      pods.sabnzbd = self.lib.quadlet.mkQuadletPod' port internalPort {
-        podConfig.networks = [networks.arr.ref];
-      };
+      pods.sabnzbd = lib.mkMerge [
+        (self.lib.quadlet.publishedPod {
+          inherit hostPort;
+          inherit (osConfig.internal.homelab.containers) bindAddresses;
+          containerPort = 8080;
+        })
+        {podConfig.networks = [networks.arr.ref];}
+      ];
 
       volumes = {
         sabnzbd-config = {};

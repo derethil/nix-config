@@ -5,6 +5,10 @@
 }: let
   inherit (lib) getExe' mkMerge;
 
+  subdomain = "books";
+  hostPort = 20040;
+  containerPort = 3000;
+
   appImage = "ghcr.io/bookorbit/bookorbit";
   appVersion = "3.9.0";
   appDigest = "sha256:79cd9c66c990a82944514e3e82d5be5987f21eda96cb37a378ed1484043716fc";
@@ -12,10 +16,6 @@
   postgresImage = "docker.io/pgvector/pgvector";
   postgresVersion = "0.8.7-pg19";
   postgresDigest = "sha256:89879f41d564f67b0c1462a491d16fcbc6de39ac10db17e7a4bba2138a5e0ba5";
-
-  subdomain = "books";
-  port = "20040";
-  internalPort = "3000";
 
   puid = "1000";
   pgid = "1000";
@@ -54,8 +54,8 @@ in {
           };
         };
 
-        ingress.bookorbit = {
-          inherit port subdomain;
+        ingress.services.bookorbit = {
+          inherit hostPort subdomain;
         };
 
         monitoring.probes.bookorbit = {};
@@ -92,7 +92,7 @@ in {
     }: let
       inherit (config.virtualisation.quadlet) networks pods;
 
-      url = "https://${subdomain}.${osConfig.internal.homelab.domain}";
+      url = "https://${subdomain}.${self.homelab.domain}";
       envFile = osConfig.sops.templates."bookorbit-env".path;
 
       podman = getExe' pkgs.podman "podman";
@@ -108,7 +108,7 @@ in {
 
         bookorbit-web = {
           containerConfig = mkMerge [
-            (self.lib.quadlet.mkHealthCheck "wget --spider -q http://127.0.0.1:${internalPort}/" {})
+            (self.lib.quadlet.mkHealthCheck "wget --spider -q http://127.0.0.1:${toString containerPort}/" {})
 
             {
               addCapabilities = [
@@ -127,7 +127,7 @@ in {
                 BOOK_DOCK_PATH = "/data/downloads/book-dock";
                 OIDC_ALLOW_LOCAL_ISSUERS = "true";
                 PGID = pgid;
-                PORT = internalPort;
+                PORT = toString containerPort;
                 POSTGRES_HOST = "localhost";
                 POSTGRES_PORT = "5432";
                 PUID = puid;
@@ -159,9 +159,13 @@ in {
         };
       };
 
-      pods.bookorbit = self.lib.quadlet.mkQuadletPod' port internalPort {
-        podConfig.networks = [networks.arr.ref];
-      };
+      pods.bookorbit = lib.mkMerge [
+        (self.lib.quadlet.publishedPod {
+          inherit containerPort hostPort;
+          inherit (osConfig.internal.homelab.containers) bindAddresses;
+        })
+        {podConfig.networks = [networks.arr.ref];}
+      ];
 
       volumes = {
         bookorbit-books = {};

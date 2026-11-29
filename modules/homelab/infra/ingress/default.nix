@@ -3,131 +3,131 @@
   lib,
   ...
 }: {
-  flake = {
-    modules.nixos.ingress = {config, ...}: let
-      inherit (lib) attrValues concatMapStringsSep concatStringsSep count filter hasInfix mkMerge optionalString unique;
+  flake.modules.nixos.ingress = {config, ...}: let
+    inherit (lib) concatMapStringsSep concatStringsSep count filter hasInfix mkMerge optionalString replaceStrings unique;
 
-      cfg = config.internal.homelab;
+    cfg = config.internal.homelab;
 
-      anyProtected = self.lib.homelab.anyProtected config;
-      anyJwtBearer = self.lib.homelab.anyJwtBearer config;
-      auth = cfg.authMiddleware;
+    routesFor = address: services:
+      map (service: service // {inherit address;}) (lib.attrValues services);
 
-      usedEndpoints = map (service: "${service.address}:${toString service.port}") (attrValues cfg.ingress);
-      duplicateEndpoints = unique (filter (endpoint: count (other: other == endpoint) usedEndpoints > 1) usedEndpoints);
+    remoteSources = lib.attrValues cfg.ingress.proxy.remoteSources;
 
-      usedSubdomains = map (service: service.subdomain) (attrValues cfg.ingress);
-      duplicateSubdomains = unique (filter (subdomain: count (other: other == subdomain) usedSubdomains > 1) usedSubdomains);
+    routes =
+      # Local services on this host
+      routesFor "127.0.0.1" cfg.ingress.services
+      # Remote services
+      ++ lib.concatMap (source: routesFor source.upstreamAddress source.services) remoteSources;
 
-      jwtBearerServices = filter (service: service.caddy.jwtBearer.enable) (attrValues cfg.ingress);
-      jwtBearerWithoutForwardAuth = filter (service: !service.caddy.forwardAuth.enable) jwtBearerServices;
-      jwtBearerMissingAudience = filter (service: service.caddy.jwtBearer.audience == null) jwtBearerServices;
-    in {
-      key = "ingress";
+    anyProtected = lib.any (service: service.auth.forwardAuth.enable) routes;
+    auth = cfg.ingress.auth.forwardAuth;
 
-      imports = [
-        self.modules.nixos.blocky
-        self.modules.nixos.caddy
-        self.modules.nixos.ingress-options
-      ];
+    usedHostnames = map (service: service.fqdn) routes;
+    duplicateHostnames = unique (filter (host: count (other: other == host) usedHostnames > 1) usedHostnames);
 
-      config = let
-        publishService = service: let
-          host = service.fqdn;
-          jwtBearer = service.caddy.jwtBearer;
-          forwardAuth = service.caddy.forwardAuth;
-          proxyAddress =
-            if hasInfix ":" service.address
-            then "[${service.address}]"
-            else service.address;
+    jwtBearerServices = filter (service: service.auth.jwtBearer.enable) routes;
+    jwtBearerWithoutForwardAuth = filter (service: !service.auth.forwardAuth.enable) jwtBearerServices;
+    jwtBearerMissingAudience = filter (service: service.auth.jwtBearer.audience == null) jwtBearerServices;
+  in {
+    key = "ingress";
 
-          defaultProxy = ''
-            reverse_proxy ${proxyAddress}:${toString service.port} {
-              header_up X-Real-IP {remote_host}
-            }
-          '';
+    imports = [
+      self.modules.nixos.blocky
+      self.modules.nixos.caddy
+      self.modules.nixos.ingress-options
+      self.modules.nixos.oauth2-proxy
+    ];
 
-          jwtBearerBlock = optionalString jwtBearer.enable ''
-            @jwtBearer header ${jwtBearer.header} *
-            route @jwtBearer {
-              jwtauth {
-                jwk_url ${cfg.oidc.issuerUrl}/.well-known/jwks.json
-                issuer_whitelist ${cfg.oidc.issuerUrl}
-                audience_whitelist ${jwtBearer.audience}
-                from_header ${jwtBearer.header}
-              }
+    config = let
+      publishService = service: let
+        host = service.fqdn;
+        jwtBearer = service.auth.jwtBearer;
+        forwardAuth = service.auth.forwardAuth;
+        proxyAddress =
+          if hasInfix ":" service.address
+          then "[${service.address}]"
+          else service.address;
 
-              ${defaultProxy}
-            }
-          '';
+        upstream = "${proxyAddress}:${toString service.hostPort}";
 
-          forwardAuthBlock = optionalString (forwardAuth.enable && auth != null) ''
-            forward_auth ${auth.endpoint} {
-              uri ${auth.uri}
-              header_up X-Real-IP {remote_host}
-              ${optionalString (auth.copyHeaders != []) "copy_headers ${concatStringsSep " " auth.copyHeaders}"}
+        defaultProxy = ''
+          reverse_proxy ${upstream} {
+            header_up X-Real-IP {remote_host}
+          }
+        '';
 
-              @unauthenticated status 401
-              handle_response @unauthenticated {
-                redir * ${auth.signInUrl}?rd={scheme}://{host}{uri}
-              }
-            }
-          '';
-        in {
-          blocky.settings = {
-            customDNS.mapping.${host} = concatStringsSep "," cfg.addresses;
-          };
-
-          # Wrap in route to preserve order of the blocks
-          caddy.virtualHosts.${host}.extraConfig = ''
-            route {
-              ${concatStringsSep "\n" (
-              filter (block: block != "") [
-                jwtBearerBlock
-                forwardAuthBlock
-                defaultProxy
-              ]
-            )}
+        jwtBearerBlock = optionalString jwtBearer.enable ''
+          @jwtBearer header ${jwtBearer.header} *
+          route @jwtBearer {
+            jwtauth {
+              jwk_url ${cfg.oidc.issuerUrl}/.well-known/jwks.json
+              issuer_whitelist ${cfg.oidc.issuerUrl}
+              audience_whitelist ${jwtBearer.audience}
+              from_header ${jwtBearer.header}
             }
 
-            ${service.caddy.extraConfig}
-          '';
-        };
+            ${defaultProxy}
+          }
+        '';
+
+        forwardAuthBlock = optionalString (forwardAuth.enable && auth != null) ''
+          forward_auth ${auth.endpoint} {
+            uri ${auth.uri}
+            header_up X-Real-IP {remote_host}
+            ${optionalString (auth.copyHeaders != []) "copy_headers ${concatStringsSep " " auth.copyHeaders}"}
+
+            @unauthenticated status 401
+            handle_response @unauthenticated {
+              redir * ${auth.signInUrl}?rd={scheme}://{host}{uri}
+            }
+          }
+        '';
       in {
-        services = mkMerge (map publishService (attrValues cfg.ingress));
+        blocky.settings = {
+          customDNS.mapping.${host} = concatStringsSep "," cfg.ingress.proxy.dnsRecordAddresses;
+        };
+
+        # Wrap in route to preserve order of the blocks
+        caddy.virtualHosts.${host}.extraConfig = ''
+          route {
+            ${jwtBearerBlock}
+            ${forwardAuthBlock}
+            ${defaultProxy}
+          }
+
+          ${replaceStrings ["@upstream@"] [upstream] service.caddy.extraConfig}
+        '';
+      };
+    in
+      lib.mkIf cfg.ingress.proxy.enable {
+        services = mkMerge ([{oauth2-proxy.enable = lib.mkIf anyProtected true;}] ++ map publishService routes);
 
         assertions = [
           {
-            assertion = duplicateEndpoints == [];
-            message = "internal.homelab.ingress: address and port pairs must be unique across services; reused: ${concatMapStringsSep ", " toString duplicateEndpoints}";
+            assertion = duplicateHostnames == [];
+            message = "internal.homelab.ingress: public hostnames must be unique across hosts and services; reused: ${concatStringsSep ", " duplicateHostnames}";
           }
           {
-            assertion = duplicateSubdomains == [];
-            message = "internal.homelab.ingress: subdomains must be unique across services; reused: ${concatMapStringsSep ", " toString duplicateSubdomains}";
+            assertion = lib.allUnique (map (route: {inherit (route) address hostPort;}) routes);
+            message = "Each ingress service on the same upstream address must use a distinct hostPort.";
           }
           {
             assertion = anyProtected -> (auth != null);
-            message = "internal.homelab.ingress: a service sets caddy.forwardAuth.enable but no authMiddleware is configured; import an auth provider (e.g. self.modules.nixos.oauth2-proxy).";
+            message = "internal.homelab.ingress: a service sets auth.forwardAuth.enable but no ingress.auth.forwardAuth provider is configured; import an auth provider (e.g. self.modules.nixos.oauth2-proxy).";
           }
           {
-            assertion = anyJwtBearer -> (cfg.oidc != null);
-            message = "internal.homelab.ingress: a service sets caddy.jwtBearer.enable but no OIDC provider is configured; import an identity provider (e.g. self.modules.nixos.pocket-id).";
+            assertion = (jwtBearerServices != []) -> (cfg.oidc != null);
+            message = "internal.homelab.ingress: a service sets auth.jwtBearer.enable but no OIDC provider is configured; import an identity provider (e.g. self.modules.nixos.pocket-id).";
           }
           {
             assertion = jwtBearerWithoutForwardAuth == [];
-            message = "internal.homelab.ingress: caddy.jwtBearer.enable requires caddy.forwardAuth.enable to also be set, otherwise requests without a bearer token bypass authentication entirely; affected: ${concatMapStringsSep ", " (service: service.subdomain) jwtBearerWithoutForwardAuth}";
+            message = "internal.homelab.ingress: auth.jwtBearer.enable requires auth.forwardAuth.enable to also be set, otherwise requests without a bearer token bypass authentication entirely; affected: ${concatMapStringsSep ", " (service: service.subdomain) jwtBearerWithoutForwardAuth}";
           }
           {
             assertion = jwtBearerMissingAudience == [];
-            message = "internal.homelab.ingress: caddy.jwtBearer.enable requires caddy.jwtBearer.audience to be set; affected: ${concatMapStringsSep ", " (service: service.subdomain) jwtBearerMissingAudience}";
+            message = "internal.homelab.ingress: auth.jwtBearer.enable requires auth.jwtBearer.audience to be set; affected: ${concatMapStringsSep ", " (service: service.subdomain) jwtBearerMissingAudience}";
           }
         ];
       };
-    };
-
-    lib.homelab = {
-      anyJwtBearer = config: lib.any (service: service.caddy.jwtBearer.enable) (lib.attrValues config.internal.homelab.ingress);
-      anyProtected = config: lib.any (service: service.caddy.forwardAuth.enable) (lib.attrValues config.internal.homelab.ingress);
-    };
   };
 }
