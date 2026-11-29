@@ -4,15 +4,16 @@
     pkgs,
     ...
   }: {
+    imports = [self.modules.nixos.normal-users];
     environment.systemPackages = [pkgs.lazydocker];
 
     internal.boot.impermanence.extraDirectories = [
       "/var/lib/docker"
     ];
 
-    users.users = self.lib.forEachNormalUser config (_: {
+    users.users = config.lib.users.forEachNormalUser {
       extraGroups = ["docker"];
-    });
+    };
 
     virtualisation.docker = {
       enable = true;

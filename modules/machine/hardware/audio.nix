@@ -10,7 +10,11 @@
       pkgs,
       ...
     }: {
-      imports = [self.modules.nixos.pipewire-low-latency];
+      imports = [
+        self.modules.nixos.normal-users
+        self.modules.nixos.pipewire-low-latency
+      ];
+
       environment.systemPackages = [pkgs.pulsemixer];
       security.rtkit.enable = true;
 
@@ -37,9 +41,9 @@
         pulseaudio.enable = lib.mkForce false;
       };
 
-      users.users = self.lib.forEachNormalUser config (_: {
+      users.users = config.lib.users.forEachNormalUser {
         extraGroups = ["audio"];
-      });
+      };
     };
 
     pipewire-low-latency = {

@@ -85,7 +85,7 @@ in {
       envFile = osConfig.sops.templates."adventurelog-env".path;
     in {
       containers = {
-        adventurelog-db = self.lib.quadlet.mkQuadletPostgresPod config "adventurelog" {
+        adventurelog-db = config.lib.quadlet.mkQuadletPostgresPod "adventurelog" {
           containerConfig = {
             environmentFiles = [envFile];
             image = "${postgisImage}:${postgisVersion}@${postgisDigest}";
@@ -136,9 +136,8 @@ in {
         };
       };
 
-      pods.adventurelog = self.lib.quadlet.publishedPod {
+      pods.adventurelog = config.lib.quadlet.publishedPod {
         inherit containerPort hostPort;
-        inherit (osConfig.internal.homelab.containers) bindAddresses;
       };
 
       volumes = {

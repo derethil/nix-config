@@ -79,8 +79,7 @@ in {
             POSTGRES_PASSWORD=${config.sops.placeholder."serve/paperless/postgres_password"}
             PAPERLESS_DBPASS=${config.sops.placeholder."serve/paperless/postgres_password"}
             PAPERLESS_SECRET_KEY=${config.sops.placeholder."serve/paperless/secret_key"}
-            PAPERLESS_SOCIALACCOUNT_PROVIDERS=${self.lib.oidc.allauthProvider {
-              inherit (config.internal.homelab.oidc) discoveryUrl name providerId;
+            PAPERLESS_SOCIALACCOUNT_PROVIDERS=${config.lib.oidc.allauthProvider {
               clientId = config.sops.placeholder."serve/paperless/oidc/client_id";
               clientSecret = config.sops.placeholder."serve/paperless/oidc/client_secret";
             }}
@@ -119,7 +118,7 @@ in {
           unitConfig.Description = "Paperless-ngx Valkey Broker";
         };
 
-        paperless-db = self.lib.quadlet.mkQuadletPostgresPod config "paperless" {
+        paperless-db = config.lib.quadlet.mkQuadletPostgresPod "paperless" {
           containerConfig = {
             environmentFiles = [envFile];
             image = "${postgresImage}:${postgresVersion}@${postgresDigest}";
@@ -181,9 +180,8 @@ in {
         };
       };
 
-      pods.paperless = self.lib.quadlet.publishedPod {
+      pods.paperless = config.lib.quadlet.publishedPod {
         inherit containerPort hostPort;
-        inherit (osConfig.internal.homelab.containers) bindAddresses;
       };
 
       volumes = {

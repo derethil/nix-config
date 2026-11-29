@@ -9,6 +9,7 @@
     ...
   }: let
     inherit (lib) concatMapStringsSep concatStringsSep getExe getExe' mapAttrsToList optionalString;
+    inherit (config.lib.restic) podmanExec systemctl;
 
     cfg = config.internal.homelab.backups;
 
@@ -17,7 +18,6 @@
     bash = getExe pkgs.bash;
     restic = getExe pkgs.restic;
     sqlite3 = getExe' pkgs.sqlite "sqlite3";
-    inherit (self.lib.restic.runners {inherit config pkgs;}) podmanExec systemctl;
 
     stagingDir = name: "${stagingRoot}/${name}";
     dumpFile = name: pg: "${stagingDir name}/${pg.container}-${pg.database}.dump";
@@ -108,6 +108,7 @@
         echo "==> Done."
       '';
   in {
+    imports = [self.modules.nixos.restic-commands];
     config.environment.systemPackages = mapAttrsToList restoreScript cfg;
   };
 }

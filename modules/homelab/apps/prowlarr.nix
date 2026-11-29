@@ -69,11 +69,7 @@ in {
       };
     };
 
-    quadlet = {
-      config,
-      osConfig,
-      ...
-    }: let
+    quadlet = {config, ...}: let
       inherit (config.virtualisation.quadlet) networks pods;
     in {
       containers.prowlarr-web = {
@@ -105,9 +101,8 @@ in {
       };
 
       pods.prowlarr = lib.mkMerge [
-        (self.lib.quadlet.publishedPod {
+        (config.lib.quadlet.publishedPod {
           inherit hostPort;
-          inherit (osConfig.internal.homelab.containers) bindAddresses;
           containerPort = 9696;
         })
         {podConfig.networks = [networks.arr.ref];}

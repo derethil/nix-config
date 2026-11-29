@@ -52,81 +52,84 @@ in {
         };
       };
 
-      homeManager.quadlet = {osConfig, ...}: {
+      homeManager.quadlet = {
+        config,
+        osConfig,
+        ...
+      }: {
         imports = [inputs.quadlet-nix.homeManagerModules.quadlet];
         options.virtualisation.quadlet.containers = containers osConfig.time.timeZone;
-      };
-    };
 
-    lib.quadlet = rec {
-      mkHealthCheck = cmd: overrides:
-        mkMerge [
-          {
-            healthCmd = cmd;
-            healthInterval = "10s";
-            healthRetries = 3;
-            healthTimeout = "5s";
-            notify = "healthy";
-          }
-          overrides
-        ];
-
-      mkQuadletPostgresPod = config: podName: options: let
-        inherit (config.virtualisation.quadlet) pods;
-      in
-        recursiveUpdate
-        {
-          containerConfig = mkMerge [
-            (mkHealthCheck ''pg_isready -U "$POSTGRES_USER"'' {
-              healthStartupCmd = ''pg_isready -U "$POSTGRES_USER"'';
-              healthStartupInterval = "5s";
-              healthStartupRetries = 60;
-            })
-
+        config.lib.quadlet = {
+          mkQuadletPostgresPod = podName: options: let
+            inherit (config.virtualisation.quadlet) pods;
+          in
+            recursiveUpdate
             {
-              addCapabilities = [
-                "CHOWN"
-                "DAC_OVERRIDE"
-                "DAC_READ_SEARCH"
-                "FOWNER"
-                "SETGID"
-                "SETUID"
+              containerConfig = mkMerge [
+                (self.lib.quadlet.mkHealthCheck ''pg_isready -U "$POSTGRES_USER"'' {
+                  healthStartupCmd = ''pg_isready -U "$POSTGRES_USER"'';
+                  healthStartupInterval = "5s";
+                  healthStartupRetries = 60;
+                })
+
+                {
+                  addCapabilities = [
+                    "CHOWN"
+                    "DAC_OVERRIDE"
+                    "DAC_READ_SEARCH"
+                    "FOWNER"
+                    "SETGID"
+                    "SETUID"
+                  ];
+
+                  dropCapabilities = ["ALL"];
+                  noNewPrivileges = true;
+                  pod = pods.${podName}.ref;
+                  pull = "newer";
+                  volumes = ["${podName}-db:/var/lib/postgresql"];
+                }
+
+                (options.containerConfig or {})
               ];
 
-              dropCapabilities = ["ALL"];
-              noNewPrivileges = true;
-              pod = pods.${podName}.ref;
-              pull = "newer";
-              volumes = ["${podName}-db:/var/lib/postgresql"];
+              serviceConfig.Restart = "always";
+              unitConfig.Description = "${podName} postgreSQL database";
             }
+            (removeAttrs options ["containerConfig"]);
 
-            (options.containerConfig or {})
-          ];
+          publishedPod = {
+            containerPort,
+            hostPort,
+          }: let
+            portBinding = address: let
+              host =
+                if lib.hasInfix ":" address
+                then "[${address}]"
+                else address;
+            in "${host}:${toString hostPort}:${toString containerPort}";
+          in {
+            autoStart = true;
 
-          serviceConfig.Restart = "always";
-          unitConfig.Description = "${podName} postgreSQL database";
-        }
-        (removeAttrs options ["containerConfig"]);
-
-      publishedPod = {
-        bindAddresses,
-        containerPort,
-        hostPort,
-      }: let
-        portBinding = address: let
-          host =
-            if lib.hasInfix ":" address
-            then "[${address}]"
-            else address;
-        in "${host}:${toString hostPort}:${toString containerPort}";
-      in {
-        autoStart = true;
-
-        podConfig = {
-          exitPolicy = "continue";
-          publishPorts = map portBinding bindAddresses;
+            podConfig = {
+              exitPolicy = "continue";
+              publishPorts = map portBinding osConfig.internal.homelab.containers.bindAddresses;
+            };
+          };
         };
       };
     };
+
+    lib.quadlet.mkHealthCheck = cmd: overrides:
+      mkMerge [
+        {
+          healthCmd = cmd;
+          healthInterval = "10s";
+          healthRetries = 3;
+          healthTimeout = "5s";
+          notify = "healthy";
+        }
+        overrides
+      ];
   };
 }

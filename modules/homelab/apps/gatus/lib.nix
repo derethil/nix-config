@@ -8,19 +8,28 @@
       config,
       pkgs,
       ...
-    }: {
+    }: let
+      inherit (config.internal.homelab.monitoring) pushUrl;
+      inherit (self.lib.gatus) endpointKey hostGroup;
+      inherit (lib) boolToString escapeShellArg getExe;
+    in {
       imports = [self.modules.nixos.monitoring-options self.modules.nixos.secrets];
 
-      internal.homelab.monitoring.sendHeartbeat = args:
-        self.lib.gatus.mkPush (args
-          // {
-            inherit pkgs;
-            hostname = config.networking.hostName;
-            tokenFile = config.sops.secrets."serve/gatus/token".path;
-            url = config.internal.homelab.monitoring.pushUrl;
-          });
+      internal.homelab.monitoring.sendHeartbeat = {
+        group,
+        name,
+        success,
+        error ? null,
+      }: let
+        tokenFile = config.sops.secrets."serve/gatus/token".path;
+        args = lib.cli.toCommandLineShellGNU {} {
+          inherit error;
+          key = endpointKey (hostGroup config.networking.hostName group) name;
+          success = boolToString success;
+        };
+      in "${getExe pkgs.gatus-cli} external-endpoint push --url ${escapeShellArg pushUrl} --token \"$(cat ${escapeShellArg tokenFile})\" ${args}";
 
-      sops.secrets = lib.mkIf (config.internal.homelab.monitoring.pushUrl != null) {
+      sops.secrets = lib.mkIf (pushUrl != null) {
         "serve/gatus/token" = {};
       };
     };
@@ -28,36 +37,13 @@
     lib.gatus = let
       # Mirror Gatus's own key normalization
       normalize = s: lib.toLower (lib.replaceStrings ["," "/" "_" " " "." "#"] ["-" "-" "-" "-" "-" "-"] s);
+    in {
       endpointKey = group: name: "${normalize group}_${normalize name}";
 
       hostGroup = hostname: group:
         if group == ""
         then hostname
         else "${group}-${hostname}";
-
-      inherit (lib) boolToString escapeShellArg getExe;
-      inherit (lib.cli) toCommandLineShellGNU;
-    in {
-      inherit endpointKey hostGroup;
-
-      mkPush = {
-        pkgs,
-        group,
-        hostname,
-        name,
-        success,
-        tokenFile,
-        url,
-        error ? null,
-      }: let
-        gatus = "${getExe pkgs.gatus-cli}";
-
-        args = toCommandLineShellGNU {} {
-          inherit error;
-          key = endpointKey (hostGroup hostname group) name;
-          success = boolToString success;
-        };
-      in "${gatus} external-endpoint push --url ${escapeShellArg url} --token \"$(cat ${escapeShellArg tokenFile})\" ${args}";
     };
   };
 }

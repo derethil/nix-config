@@ -99,7 +99,7 @@ in {
       chown = getExe' pkgs.coreutils "chown";
     in {
       containers = {
-        bookorbit-db = self.lib.quadlet.mkQuadletPostgresPod config "bookorbit" {
+        bookorbit-db = config.lib.quadlet.mkQuadletPostgresPod "bookorbit" {
           containerConfig = {
             environmentFiles = [envFile];
             image = "${postgresImage}:${postgresVersion}@${postgresDigest}";
@@ -160,9 +160,8 @@ in {
       };
 
       pods.bookorbit = lib.mkMerge [
-        (self.lib.quadlet.publishedPod {
+        (config.lib.quadlet.publishedPod {
           inherit containerPort hostPort;
-          inherit (osConfig.internal.homelab.containers) bindAddresses;
         })
         {podConfig.networks = [networks.arr.ref];}
       ];

@@ -7,6 +7,8 @@
 in {
   flake.modules = {
     nixos.openssh = {config, ...}: {
+      imports = [self.modules.nixos.normal-users];
+
       internal.boot.impermanence.extraFiles = [
         "/etc/ssh/ssh_host_ed25519_key"
         "/etc/ssh/ssh_host_ed25519_key.pub"
@@ -33,9 +35,9 @@ in {
 
       # Declarative authorized key so a freshly-installed host is reachable before
       # home-manager writes ~/.ssh from sops.
-      users.users = self.lib.forEachNormalUser config (_: {
+      users.users = config.lib.users.forEachNormalUser {
         openssh.authorizedKeys.keys = [publicKey];
-      });
+      };
     };
 
     darwin.openssh = {

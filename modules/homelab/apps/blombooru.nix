@@ -3,7 +3,7 @@
   lib,
   ...
 }: let
-  inherit (lib) getExe' mkMerge;
+  inherit (lib) mkMerge;
 
   subdomain = "stash";
   hostPort = 20020;
@@ -21,16 +21,12 @@
   redisVersion = "8.10.3-alpine";
   redisDigest = "sha256:7958cfbb9d152f87dadfbc89f1b0b15938f0b81ff8982feb327476f4911935c3";
 
-  inherit (self.lib.podman) asUser svc user volume;
+  inherit (self.lib.podman) svc user volume;
 in {
   flake.modules = self.factory.container-app {
     name = "blombooru";
 
-    nixos = {
-      config,
-      pkgs,
-      ...
-    }: {
+    nixos = {config, ...}: {
       imports = [
         self.modules.nixos.monitoring-options
         self.modules.nixos.ingress
@@ -59,7 +55,7 @@ in {
             # inherits it from the container's env-file -- not by this script.
             hooks.afterRestore = ''
               echo "==> Flushing Redis cache..."
-              ${asUser pkgs "${getExe' pkgs.podman "podman"} exec"} blombooru-redis sh -c 'redis-cli -a "$REDIS_PASSWORD" FLUSHALL'
+              ${config.lib.restic.podmanExec} blombooru-redis sh -c 'redis-cli -a "$REDIS_PASSWORD" FLUSHALL'
             '';
 
             services = {
@@ -106,7 +102,7 @@ in {
       envFile = osConfig.sops.templates."blombooru-env".path;
     in {
       containers = {
-        blombooru-db = self.lib.quadlet.mkQuadletPostgresPod config "blombooru" {
+        blombooru-db = config.lib.quadlet.mkQuadletPostgresPod "blombooru" {
           containerConfig = {
             environmentFiles = [envFile];
             image = "${postgresImage}:${postgresVersion}@${postgresDigest}";
@@ -181,9 +177,8 @@ in {
         };
       };
 
-      pods.blombooru = self.lib.quadlet.publishedPod {
+      pods.blombooru = config.lib.quadlet.publishedPod {
         inherit containerPort hostPort;
-        inherit (osConfig.internal.homelab.containers) bindAddresses;
       };
 
       volumes = {

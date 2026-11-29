@@ -114,9 +114,8 @@ in {
           };
         };
 
-        pods.dozzle = self.lib.quadlet.publishedPod {
+        pods.dozzle = config.lib.quadlet.publishedPod {
           inherit hostPort;
-          inherit (osConfig.internal.homelab.containers) bindAddresses;
           containerPort = 8080;
         };
 

@@ -58,11 +58,7 @@ in {
       };
     };
 
-    quadlet = {
-      config,
-      osConfig,
-      ...
-    }: let
+    quadlet = {config, ...}: let
       inherit (config.virtualisation.quadlet) pods;
     in {
       containers.audiobookshelf-web = {
@@ -94,9 +90,8 @@ in {
         unitConfig.Description = "Audiobookshelf Audiobook & Podcast Server";
       };
 
-      pods.audiobookshelf = self.lib.quadlet.publishedPod {
+      pods.audiobookshelf = config.lib.quadlet.publishedPod {
         inherit hostPort;
-        inherit (osConfig.internal.homelab.containers) bindAddresses;
         containerPort = 80;
       };
 

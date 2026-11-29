@@ -88,7 +88,7 @@ in {
       containerPort = osConfig.internal.homelab.gatus.web.port;
     in {
       containers = {
-        gatus-db = self.lib.quadlet.mkQuadletPostgresPod config "gatus" {
+        gatus-db = config.lib.quadlet.mkQuadletPostgresPod "gatus" {
           containerConfig = {
             environmentFiles = [envFile];
             image = "${postgresImage}:${postgresVersion}@${postgresDigest}";
@@ -119,9 +119,8 @@ in {
         };
       };
 
-      pods.gatus = self.lib.quadlet.publishedPod {
+      pods.gatus = config.lib.quadlet.publishedPod {
         inherit containerPort hostPort;
-        inherit (osConfig.internal.homelab.containers) bindAddresses;
       };
 
       volumes.gatus-db = {};

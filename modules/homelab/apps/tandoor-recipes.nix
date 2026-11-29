@@ -88,8 +88,7 @@ in {
 
             SECRET_KEY=${config.sops.placeholder."serve/tandoor/secret_key"}
 
-            SOCIALACCOUNT_PROVIDERS=${self.lib.oidc.allauthProvider {
-              inherit (config.internal.homelab.oidc) discoveryUrl name providerId;
+            SOCIALACCOUNT_PROVIDERS=${config.lib.oidc.allauthProvider {
               clientId = config.sops.placeholder."serve/tandoor/oidc/client_id";
               clientSecret = config.sops.placeholder."serve/tandoor/oidc/client_secret";
             }}
@@ -110,7 +109,7 @@ in {
       envFile = osConfig.sops.templates."tandoor-recipes-env".path;
     in {
       containers = {
-        tandoor-db = self.lib.quadlet.mkQuadletPostgresPod config "tandoor" {
+        tandoor-db = config.lib.quadlet.mkQuadletPostgresPod "tandoor" {
           containerConfig = {
             environmentFiles = [envFile];
             image = "${postgresImage}:${postgresVersion}@${postgresDigest}";
@@ -168,9 +167,8 @@ in {
         };
       };
 
-      pods.tandoor = self.lib.quadlet.publishedPod {
+      pods.tandoor = config.lib.quadlet.publishedPod {
         inherit containerPort hostPort;
-        inherit (osConfig.internal.homelab.containers) bindAddresses;
       };
 
       volumes = {

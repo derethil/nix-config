@@ -15,6 +15,7 @@
   }: {
     imports = [
       inputs.bongocat.nixosModules.default
+      self.modules.nixos.normal-users
     ];
 
     programs.wayland-bongocat = {
@@ -38,9 +39,9 @@
       sleepEnd = "07:00";
     };
 
-    users.users = self.lib.forEachNormalUser config (_: {
+    users.users = config.lib.users.forEachNormalUser {
       extraGroups = ["input"];
-    });
+    };
 
     assertions = [
       {

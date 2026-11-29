@@ -98,7 +98,7 @@ in {
       envFile = osConfig.sops.templates."pocket-id-env".path;
     in {
       containers = {
-        pocket-id-db = self.lib.quadlet.mkQuadletPostgresPod config "pocket-id" {
+        pocket-id-db = config.lib.quadlet.mkQuadletPostgresPod "pocket-id" {
           containerConfig = {
             environmentFiles = [envFile];
 
@@ -140,9 +140,8 @@ in {
         };
       };
 
-      pods.pocket-id = self.lib.quadlet.publishedPod {
+      pods.pocket-id = config.lib.quadlet.publishedPod {
         inherit hostPort;
-        inherit (osConfig.internal.homelab.containers) bindAddresses;
         containerPort = 1411;
       };
 

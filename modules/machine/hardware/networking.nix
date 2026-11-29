@@ -8,6 +8,8 @@
     cfg = config.internal.hardware.networking;
     iwdEnabled = config.networking.networkmanager.wifi.backend == "iwd";
   in {
+    imports = [self.modules.nixos.normal-users];
+
     options.internal.hardware.networking = {
       avahi.enable = mkOption {
         default = false;
@@ -56,9 +58,9 @@
         };
       };
 
-      users.users = self.lib.forEachNormalUser config (_: {
+      users.users = config.lib.users.forEachNormalUser {
         extraGroups = ["networkmanager"];
-      });
+      };
     };
   };
 }

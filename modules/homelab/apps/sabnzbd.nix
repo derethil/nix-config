@@ -47,11 +47,7 @@ in {
       };
     };
 
-    quadlet = {
-      config,
-      osConfig,
-      ...
-    }: let
+    quadlet = {config, ...}: let
       inherit (config.virtualisation.quadlet) networks pods;
     in {
       containers.sabnzbd-web = {
@@ -88,9 +84,8 @@ in {
       };
 
       pods.sabnzbd = lib.mkMerge [
-        (self.lib.quadlet.publishedPod {
+        (config.lib.quadlet.publishedPod {
           inherit hostPort;
-          inherit (osConfig.internal.homelab.containers) bindAddresses;
           containerPort = 8080;
         })
         {podConfig.networks = [networks.arr.ref];}

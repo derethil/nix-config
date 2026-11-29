@@ -21,15 +21,16 @@ in {
       ...
     }: {
       imports = [
+        self.modules.darwin.normal-users
         self.modules.darwin.shell-consumer
         self.modules.generic.fish-common
       ];
 
       environment.shells = [pkgs.fish];
 
-      users.users = self.lib.forEachNormalUser config (_: {
+      users.users = config.lib.users.forEachNormalUser {
         shell = pkgs.fish;
-      });
+      };
     };
 
     homeManager.fish = {pkgs, ...}: let
