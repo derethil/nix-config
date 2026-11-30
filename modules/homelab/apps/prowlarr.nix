@@ -7,8 +7,8 @@
   hostPort = 20070;
 
   appImage = "lscr.io/linuxserver/prowlarr";
-  appVersion = "3.0.2";
-  appDigest = "sha256:45117ba8439e2337a92ffe38a451a4dafc0be771754d05d88cdf102419d09646";
+  appVersion = "3.1.0";
+  appDigest = "sha256:2806c9b763810589c42157730d547c293639e55c7610e9f5069314854639ec48";
 
   puid = "1000";
   pgid = "1000";
