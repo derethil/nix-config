@@ -64,7 +64,7 @@ in {
     ...
   }: let
     pkg =
-      if pkgs.stdenv.isDarwin
+      if pkgs.stdenv.hostPlatform.isDarwin
       then pkgs.git
       else pkgs.git.override {withLibsecret = true;};
 
@@ -72,7 +72,7 @@ in {
     git-prune-merged = pkgs.callPackage ./_packages/git-prune-merged.nix {};
 
     credentialHelper =
-      if pkgs.stdenv.isDarwin
+      if pkgs.stdenv.hostPlatform.isDarwin
       then "osxkeychain"
       else "libsecret";
   in {

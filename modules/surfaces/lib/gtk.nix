@@ -61,6 +61,7 @@
 
       home = {
         pointerCursor = {
+          enable = true;
           package = mkDefault pkgs.bibata-cursors;
           dotIcons.enable = false;
           gtk.enable = true;

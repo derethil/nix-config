@@ -10,7 +10,9 @@
     ...
   }: {
     home.packages = [
-      inputs.ai-usagebar.packages.${pkgs.stdenv.hostPlatform.system}.default
+      (inputs.ai-usagebar.packages.${pkgs.stdenv.hostPlatform.system}.default.overrideAttrs (old: {
+        buildInputs = (old.buildInputs or []) ++ [pkgs.sqlite];
+      }))
     ];
 
     xdg.configFile."ai-usagebar/config.toml".source = (pkgs.formats.toml {}).generate "ai-usagebar-config.toml" {

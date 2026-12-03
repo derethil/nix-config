@@ -56,8 +56,4 @@
 
     overlays.niri-nix = inputs.niri-nix.overlays.niri-nix;
   };
-
-  flake.overlays.niri = _: prev: {
-    libdisplay-info_0_3 = prev.libdisplay-info;
-  };
 }

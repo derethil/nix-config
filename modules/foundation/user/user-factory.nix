@@ -107,7 +107,7 @@ in {
 
       home = {
         homeDirectory =
-          if pkgs.stdenv.isDarwin
+          if pkgs.stdenv.hostPlatform.isDarwin
           then "/Users/${name}"
           else "/home/${name}";
 

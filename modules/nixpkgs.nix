@@ -4,7 +4,7 @@
   inputs,
   ...
 }: {
-  flake-file.inputs.nixpkgs.url = "github:NixOS/nixpkgs/nixos-26.05";
+  flake-file.inputs.nixpkgs.url = "github:NixOS/nixpkgs/nixos-26.11";
 
   perSystem = {system, ...}: {
     _module.args.pkgs = import inputs.nixpkgs {

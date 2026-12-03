@@ -50,11 +50,11 @@
         nssmdns4 = true;
         nssmdns6 = true;
 
-        publish = {
-          enable = true;
-          addresses = true;
-          domain = true;
-          workstation = true;
+        settings.publish = {
+          "disable-publishing" = false;
+          "publish-addresses" = true;
+          "publish-domain" = true;
+          "publish-workstation" = true;
         };
       };
 

@@ -46,7 +46,7 @@
           platforms = ["aarch64-darwin" "aarch64-linux" "x86_64-linux"];
         };
       in
-        if pkgs.stdenv.isLinux
+        if pkgs.stdenv.hostPlatform.isLinux
         then let
           # AppImage bundles incompatible Wayland libraries that cause EGL_BAD_PARAMETER
           # errors; stripping them forces the app to use system libraries.
