@@ -14,7 +14,7 @@
   config = {
     flake-file.inputs.home-manager = {
       inputs.nixpkgs.follows = "nixpkgs";
-      url = "github:nix-community/home-manager/release-26.05";
+      url = "github:nix-community/home-manager/release-26.11";
     };
 
     flake.modules = {

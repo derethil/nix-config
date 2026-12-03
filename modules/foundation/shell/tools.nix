@@ -60,7 +60,8 @@ in {
       home.packages = with pkgs;
         flatten [
           (common-pkgs pkgs)
-          (optionals pkgs.stdenv.isLinux [
+          (optionals pkgs.stdenv.hostPlatform.isLinux [
+            appimage-run
             hwinfo
             wl-clipboard
             wtype

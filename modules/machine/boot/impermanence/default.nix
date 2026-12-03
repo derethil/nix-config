@@ -32,37 +32,33 @@
     ];
 
     config = {
-      boot.initrd.systemd = {
-        enable = true;
+      boot.initrd.systemd.services.rollback = {
+        after = optional isLuks "systemd-cryptsetup@${cfg.luksDevice}.service";
+        before = ["sysroot.mount"];
+        description = "Rollback BTRFS root subvolume to a pristine state";
 
-        services.rollback = {
-          after = optional isLuks "systemd-cryptsetup@${cfg.luksDevice}.service";
-          before = ["sysroot.mount"];
-          description = "Rollback BTRFS root subvolume to a pristine state";
+        script = ''
+          mkdir -p /mnt
+          mount -o subvol=/ ${device} /mnt
 
-          script = ''
-            mkdir -p /mnt
-            mount -o subvol=/ ${device} /mnt
+          btrfs subvolume list -o /mnt/root |
+            cut -f9 -d' ' |
+            while read subvolume; do
+              echo "deleting /$subvolume subvolume..."
+              btrfs subvolume delete "/mnt/$subvolume"
+            done &&
+            echo "deleting /root subvolume..." &&
+            btrfs subvolume delete /mnt/root
 
-            btrfs subvolume list -o /mnt/root |
-              cut -f9 -d' ' |
-              while read subvolume; do
-                echo "deleting /$subvolume subvolume..."
-                btrfs subvolume delete "/mnt/$subvolume"
-              done &&
-              echo "deleting /root subvolume..." &&
-              btrfs subvolume delete /mnt/root
+          echo "restoring blank /root subvolume..."
+          btrfs subvolume snapshot /mnt/${cfg.blankSnapshot} /mnt/root
 
-            echo "restoring blank /root subvolume..."
-            btrfs subvolume snapshot /mnt/${cfg.blankSnapshot} /mnt/root
+          umount /mnt
+        '';
 
-            umount /mnt
-          '';
-
-          serviceConfig.Type = "oneshot";
-          unitConfig.DefaultDependencies = "no";
-          wantedBy = ["initrd.target"];
-        };
+        serviceConfig.Type = "oneshot";
+        unitConfig.DefaultDependencies = "no";
+        wantedBy = ["initrd.target"];
       };
 
       environment.persistence.${config.internal.persistRoot} = {

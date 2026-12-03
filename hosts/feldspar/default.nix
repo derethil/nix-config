@@ -29,7 +29,7 @@ in {
   flake = {
     # HOST CONFIGURATION
     modules = {
-      nixos.feldspar = {pkgs, ...}: {
+      nixos.feldspar = {
         imports = with (mergeModules self.modules.generic self.modules.nixos); [
           # hosts/feldspar
           ./_disko.nix
@@ -92,29 +92,7 @@ in {
           hardware = {
             micDenoise.inputDevice = "alsa_input.usb-046d_081b_5AAF2850-02.mono-fallback";
             networking.avahi.enable = true;
-
-            radeon = {
-              mesa = let
-                backport = base: newer: let
-                  byName = name: builtins.head (builtins.filter (p: (p.pname or p.name or "") == name) newer.buildInputs);
-                in
-                  base.overrideAttrs (old: {
-                    inherit (newer) src version;
-
-                    buildInputs =
-                      builtins.filter (p: (p.pname or p.name or "") != "wayland-protocols") old.buildInputs
-                      ++ [(byName "wayland-protocols")];
-
-                    mesonFlags = map (pkgs.lib.replaceStrings [",virtio"] [""]) newer.mesonFlags;
-                  });
-              in {
-                package = backport pkgs.mesa pkgs.unstable.mesa;
-                package32 = backport pkgs.pkgsi686Linux.mesa pkgs.unstable.pkgsi686Linux.mesa;
-                useUnstable = false;
-              };
-
-              ppfeaturemask = "0xfff7ffff";
-            };
+            radeon.ppfeaturemask = "0xfff7ffff";
           };
 
           homelab = {

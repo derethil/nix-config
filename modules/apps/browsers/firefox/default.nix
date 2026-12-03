@@ -52,7 +52,7 @@
       programs.firefox = {
         enable = true;
         package = firefoxPkg;
-        configPath = lib.mkIf (!pkgs.stdenv.isDarwin) "${config.xdg.configHome}/mozilla/firefox";
+        configPath = lib.mkIf (!pkgs.stdenv.hostPlatform.isDarwin) "${config.xdg.configHome}/mozilla/firefox";
         nativeMessagingHosts = [pkgs.tridactyl-native];
 
         policies = {

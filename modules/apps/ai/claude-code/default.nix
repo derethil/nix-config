@@ -1,5 +1,9 @@
 {self, ...}: {
-  flake.modules.homeManager.claude-code = {pkgs, ...}: {
+  flake.modules.homeManager.claude-code = {
+    config,
+    pkgs,
+    ...
+  }: {
     imports = [self.modules.homeManager.mcp];
 
     home.packages = [
@@ -9,6 +13,7 @@
     programs.claude-code = {
       enable = true;
       commandsDir = ./_commands;
+      configDir = "${config.xdg.configHome}/claude";
 
       context = ''
         Do not over-plan. For simple tasks, just make the change directly.
