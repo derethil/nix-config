@@ -20,19 +20,19 @@
         sources = {
           aarch64-darwin = {
             # regen-hash-url: packages.aarch64-darwin.iloader.src.url
-            hash = "sha256-g19tZygcKx13S3SclrnJ5nprRbmWPCmc2HpPuwjfnfY=";
+            hash = "sha256-duK3Sx05DU2Emj6RBKzE3+b+2leUe5xhTOQtPthpxk8=";
             url = "https://github.com/nab138/iloader/releases/download/v${version}/iloader-darwin-universal.app.tar.gz";
           };
 
           aarch64-linux = {
             # regen-hash-url: packages.aarch64-linux.iloader.src.url
-            hash = "sha256-+Ti9H6UpJiLU0umkF9zU7Z7WRAq/ktAEY5O/1CfR6hM=";
+            hash = "sha256-bqoZMZS9lZVHfbWa8ZeqH7xzliBftHPsF4D6MtUHsxE=";
             url = "https://github.com/nab138/iloader/releases/download/v${version}/iloader-linux-aarch64.AppImage";
           };
 
           x86_64-linux = {
             # regen-hash-url: packages.x86_64-linux.iloader.src.url
-            hash = "sha256-sez7w7JhapKlcNqJAkkftylyM7xizUMCAK/JZwu22RQ=";
+            hash = "sha256-KQXfXdnrRmA7KsIUiJJYwRCW+SFqramtWnot4mWyKeo=";
             url = "https://github.com/nab138/iloader/releases/download/v${version}/iloader-linux-amd64.AppImage";
           };
         };
