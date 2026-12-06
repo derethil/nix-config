@@ -64,6 +64,7 @@
 
       settings = {
         awaySummaryEnabled = false;
+        editorMode = "vim";
 
         enabledPlugins = {
           "pr-review-toolkit@claude-plugins-official" = true;

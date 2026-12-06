@@ -4,6 +4,8 @@
       home-manager.sharedModules = [
         self.modules.homeManager.removable-media
       ];
+
+      services.udisks2.enable = true;
     };
 
     homeManager.removable-media.services.udiskie = {
@@ -12,7 +14,5 @@
       notify = true;
       tray = "auto";
     };
-
-    services.udisks2.enable = true;
   };
 }
