@@ -90,4 +90,5 @@ jobs:
         uses: DeterminateSystems/flake-checker-action@786422608c7bded2bbc9741ad9f91356842bf520 # v14
         with:
           ignore-missing-flake-lock: false
-          fail-mode: true
+          # TODO: restore to true once flake-checker releases a version that supports nixos-26.11
+          fail-mode: false
