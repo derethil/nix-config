@@ -125,6 +125,7 @@ in {
               environments = {
                 APP_URL = url;
                 BOOK_DOCK_PATH = "/data/downloads/book-dock";
+                DISABLE_LOCAL_AUTH = "true";
                 OIDC_ALLOW_LOCAL_ISSUERS = "true";
                 PGID = pgid;
                 PORT = toString containerPort;
