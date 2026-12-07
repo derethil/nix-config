@@ -19,7 +19,7 @@
 
   valkeyImage = "docker.io/valkey/valkey";
   valkeyVersion = "9.2.1-alpine";
-  valkeyDigest = "sha256:3ad5a213cb1bc2fd4a113c89b6248a88655a6bf1dda69519d04e03cd3e3d2742";
+  valkeyDigest = "sha256:89a978dab433c98ba6dfcd06cb94a8adb57ccc465306d35e4e03bd3ce5083b66";
 
   inherit (self.lib.podman) svc user volume;
 in {

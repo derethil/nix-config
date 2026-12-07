@@ -10,8 +10,8 @@
   containerPort = 8080;
 
   appImage = "docker.io/vabene1111/recipes";
-  appVersion = "2.7.8";
-  appDigest = "sha256:93dbc69a4a6843ea8637cb0e827835687a5b4b79b652074e8eb207efedc9c5a0";
+  appVersion = "2.7.9";
+  appDigest = "sha256:a131a8a43fa3811c1e5127f73059c95324c0fd6208564f29f2109fd5b2b84424";
 
   postgresImage = "docker.io/library/postgres";
   postgresVersion = "19.0-alpine";
