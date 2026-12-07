@@ -18,8 +18,8 @@
   postgresDigest = "sha256:cac45fb483caee3668946088a1c0532db89d5285c28dbfeac889b4068296e06f";
 
   redisImage = "docker.io/library/redis";
-  redisVersion = "8.12.0-alpine";
-  redisDigest = "sha256:5af80107c1eeecb484a2269b80a26d12bfa6521787da4663bd9f19f60a163483";
+  redisVersion = "8.12.1-alpine";
+  redisDigest = "sha256:87c61606a75b9881ae72965b6c1e3a6d676294877cad108035812c34b06b7434";
 
   inherit (self.lib.podman) svc user volume;
 in {
