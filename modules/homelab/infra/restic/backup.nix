@@ -66,6 +66,7 @@
       pkgs.writeShellScript "restic-cleanup-${name}-backup" ''
         set -euo pipefail
 
+        EXIT_STATUS="''${EXIT_STATUS:-pre-start failed}"
         START_TIME_MS=$(cat ${stagingDir name}/start_time_ms || date +%s%3N)
         NOW=$(date +%s%3N)
         DURATION=$(( NOW - START_TIME_MS ))

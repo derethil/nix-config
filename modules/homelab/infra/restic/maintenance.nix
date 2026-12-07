@@ -32,6 +32,13 @@
 
       START_TIME_MS=$(date +%s%3N)
 
+      # Wait for DNS to be ready since this may be running right after boot/wake from sleep
+      echo "==> Waiting for repository to be reachable..."
+      for _ in $(seq 1 30); do
+        ${restic} cat config >/dev/null 2>&1 && break
+        sleep 10
+      done
+
       ${concatMapStringsSep "\n" (unit: ''
           echo "==> Backing up ${unit}..."
           systemctl start --wait ${unit} || { echo "==> WARN: ${unit} failed" >&2; status=1; }
