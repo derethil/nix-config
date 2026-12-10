@@ -2,7 +2,7 @@ set working-directory := ".."
 
 [private]
 default:
-    @just --list darwin
+    @just --list mac
 
 # Switch darwin and home-manager together (separate profiles, both required)
 switch:

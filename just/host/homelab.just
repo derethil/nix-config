@@ -1,14 +1,8 @@
-set working-directory := "../.."
-
 homelab_user := "homelab"
-
-[private]
-default:
-    @just --list ops homelab
 
 # Run an arbitrary command as the homelab user (rootless podman host for all homelab containers)
 [positional-arguments]
-run *args:
+exec *args:
     #!/usr/bin/env bash
     set -euo pipefail
     uid=$(id -u {{ homelab_user }})

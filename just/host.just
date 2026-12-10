@@ -1,8 +1,11 @@
 set working-directory := ".."
 
+# Homelab host access (rootless podman user)
+import 'host/homelab.just'
+
 [private]
 default:
-    @just --list provision
+    @just --list host
 
 [private]
 wait-for-host hostname ip:
@@ -55,7 +58,7 @@ install hostname ip target_user="root" build_on="local":
     if ! (command -v ssh-to-age &>/dev/null && command -v nixos-anywhere &>/dev/null); then
         just print "{{ YELLOW }}" "==> Required tools missing. Re-running inside a nix shell..."
         exec nix shell nixpkgs#ssh-to-age nixpkgs#nixos-anywhere nixpkgs#sops nixpkgs#age \
-            --command bash -c 'just provision install "$1" "$2" "$3" "$4"' -- "{{ hostname }}" "{{ ip }}" "{{ target_user }}" "{{ build_on }}"
+            --command bash -c 'just host install "$1" "$2" "$3" "$4"' -- "{{ hostname }}" "{{ ip }}" "{{ target_user }}" "{{ build_on }}"
         exit 0
     fi
 
@@ -93,9 +96,9 @@ install hostname ip target_user="root" build_on="local":
     echo "    age key: $age_key"
 
     just print "{{ GREEN }}" "==> Registering {{ hostname }} as a sops recipient..."
-    just provision _write-sops-key {{ hostname }} "$age_key"
+    just host _write-sops-key {{ hostname }} "$age_key"
     just secrets rekey
-    just secrets update -p
+    just secrets commit -p
 
     just print "{{ GREEN }}" "==> Pushing config repo so the updated submodule pointer is available remotely..."
     git push
@@ -159,29 +162,29 @@ install hostname ip target_user="root" build_on="local":
 [arg("hostname", help="NixOS configuration name (must match a flake output)")]
 [arg("target_user", long="target-user", short="u", help="SSH user on the installer ISO (default: root)")]
 bootstrap hostname ip target_user="root" build_on="local":
-    just provision install {{ hostname }} {{ ip }} {{ target_user }} {{ build_on }}
-    just provision wait-for-host {{ hostname }} {{ ip }}
+    just host install {{ hostname }} {{ ip }} {{ target_user }} {{ build_on }}
+    just host wait-for-host {{ hostname }} {{ ip }}
 
-    just provision provision-identity $(just eval {{ hostname }} config.internal.primaryUser) {{ ip }}
+    just host identity $(just eval {{ hostname }} config.internal.primaryUser) {{ ip }}
 
-    just provision sync {{ hostname }} {{ ip }}
-    just provision switch {{ hostname }} {{ ip }}
+    just host sync {{ hostname }} {{ ip }}
+    just host switch {{ hostname }} {{ ip }}
 
 # Register an already-running host by fetching its existing SSH key
 [arg("ip", pattern="^([0-9]{1,3}[.]){3}[0-9]{1,3}$", help="IP address of the running host")]
 [arg("hostname", help="NixOS configuration name (must match a flake output)")]
-add-host hostname ip:
+add hostname ip:
     #!/usr/bin/env bash
     set -euo pipefail
     age_key=$(ssh root@{{ ip }} "cat /etc/ssh/ssh_host_ed25519_key.pub" | nix run nixpkgs#ssh-to-age)
-    just provision _write-sops-key {{ hostname }} "$age_key"
+    just host _write-sops-key {{ hostname }} "$age_key"
     just secrets rekey
-    just secrets update
+    just secrets commit
 
 # Copy personal age identity onto a machine so home-manager can decrypt secrets
 [arg("ip", pattern="^([0-9]{1,3}[.]){3}[0-9]{1,3}$", help="IP address of the target machine")]
 [arg("user", help="SSH user on the target machine")]
-provision-identity user ip:
+identity user ip:
     #!/usr/bin/env bash
     set -euo pipefail
     key="${SOPS_AGE_KEY_FILE:-$HOME/.config/sops/age/keys.txt}"

@@ -1,10 +1,6 @@
-# Display Renovate maintenance recipes
-default:
-    @just --list repo renovate
-
 # Regenerate source hashes after Renovate updates package versions
 [no-cd, positional-arguments]
-regen-nix-hashes *files:
+regen-hashes *files:
     #!/usr/bin/env bash
     set -euo pipefail
 

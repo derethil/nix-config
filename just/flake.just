@@ -1,9 +1,3 @@
-set working-directory := "../.."
-
-[private]
-default:
-    @just --list repo flake
-
 # Diff the last two system generations
 diff:
     #!/usr/bin/env bash
@@ -11,16 +5,12 @@ diff:
     profiles=($(ls -dv /nix/var/nix/profiles/system-*-link | tail -2))
     dix "${profiles[0]}" "${profiles[1]}"
 
-# Evaluate nix flake
-check:
-    nix flake check --all-systems
-
-# Format with alejandra
-format:
+# Format with the flake formatter (pedantix)
+fmt:
     nix formatter run $(fd -e nix)
 
 # Prefetch a file and print its sha256 hash
-get-hash url:
+hash url:
     nix store prefetch-file --hash-type sha256 "{{ url }}" 2>&1 | grep -oP "(?<=hash ')[^']+" | tr -d '[:space:]'
 
 # Regenerate flake.nix and flake.lock from the current inputs

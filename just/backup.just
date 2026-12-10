@@ -1,4 +1,4 @@
-set working-directory := "../.."
+set working-directory := ".."
 
 env_file := "/run/secrets/rendered/restic-env"
 repo_file := "/run/secrets/services/restic/repository"
@@ -10,7 +10,7 @@ _load_env := "env_content=$(sudo cat " + env_file + "); set -a; eval \"$env_cont
 
 [private]
 default:
-    @just --list ops backups
+    @just --list backup
 
 # List all snapshots in the repository
 [arg("tag", help="Only show snapshots with this tag (e.g. paperless)")]
@@ -53,7 +53,7 @@ unlock:
 
 # Run an arbitrary restic command against the configured repository
 [positional-arguments]
-run *args:
+restic *args:
     #!/usr/bin/env bash
     set -euo pipefail
     {{ _load_env }}
@@ -86,7 +86,7 @@ restore service="all" snapshot="latest": (_check-service service)
 
 # Trigger a manual backup (or all)
 [arg("service", help="Service to backup (or all)")]
-backup service="all": (_check-service service)
+now service="all": (_check-service service)
     #!/usr/bin/env bash
     set -uo pipefail
     status=0

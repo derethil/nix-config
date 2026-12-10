@@ -1,11 +1,9 @@
-set working-directory := "../.."
-
-[private]
-default:
-    @just --list repo lint
+# Run all linters and format checks, then evaluate the flake
+check: lint
+    nix flake check --all-systems
 
 # Run all linters and format checks
-check:
+lint:
     statix check --ignore .direnv .
     fd -e nix | xargs deadnix --fail
     pedantix --check $(fd -e nix)

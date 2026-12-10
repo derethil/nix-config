@@ -17,7 +17,24 @@ edit hostname="feldspar":
     #!/usr/bin/env bash
     set -euo pipefail
     sops {{ sops_file }}
-    just secrets update -p
+
+    if git -C secrets diff --quiet; then
+        just print "{{ YELLOW }}" "==> No changes to secrets.yaml — nothing to commit."
+    else
+        read -r -p "$(printf '{{ GREEN }}Commit and push the secrets submodule? [Y/n] {{ NORMAL }}')" confirm
+        if [[ "$confirm" =~ ^[Nn]$ ]]; then
+            just print "{{ YELLOW }}" "==> Leaving secrets uncommitted. Run 'just secrets commit -p' when ready."
+        else
+            just secrets _commit-submodule true
+            read -r -p "$(printf '{{ GREEN }}Commit the updated submodule pointer to the main repo? [Y/n] {{ NORMAL }}')" confirm
+            if [[ "$confirm" =~ ^[Nn]$ ]]; then
+                just print "{{ YELLOW }}" "==> Leaving main repo uncommitted. Stage 'secrets' and commit when ready."
+            else
+                just secrets _commit-parent
+            fi
+        fi
+    fi
+
     just secrets check {{ hostname }}
 
 # Decrypt a single secret and copy its value to the clipboard
@@ -70,7 +87,26 @@ check hostname="feldspar":
 
 # Commit any changes to the secrets submodule and the sops config
 [arg("should_push", long="push", short="p", value="true", help="Push commits after updating")]
-update should_push="false":
+commit should_push="false":
+    just secrets _commit-submodule {{ should_push }}
+    just secrets _commit-parent
+
+# Commit secrets.yaml inside the submodule, optionally pushing it
+[private]
+_commit-submodule should_push="false":
+    #!/usr/bin/env bash
+    set -euo pipefail
+    if ! git -C secrets diff --quiet; then
+        git -C secrets add secrets.yaml
+        git -C secrets commit -m "chore(secrets): update secrets config"
+    fi
+    if [ "{{ should_push }}" = "true" ]; then
+        git -C secrets push
+    fi
+
+# Commit the sops config and submodule pointer in the main repo
+[private]
+_commit-parent:
     #!/usr/bin/env bash
     set -euo pipefail
 
@@ -82,11 +118,6 @@ update should_push="false":
     git diff --cached > "$staged_patch"
     git reset -q
 
-    if ! git -C secrets diff --quiet; then
-        git -C secrets add secrets.yaml
-        git -C secrets commit -m "chore(secrets): update secrets config"
-    fi
-
     git add {{ sops_config }} secrets
 
     if ! git diff --cached --quiet; then
@@ -95,8 +126,4 @@ update should_push="false":
 
     if [ -s "$staged_patch" ]; then
         git apply --cached "$staged_patch"
-    fi
-
-    if [ "{{ should_push }}" = "true" ]; then
-        git -C secrets push
     fi

@@ -86,5 +86,5 @@ project with:
 3. **Bootstrap**: Run the following:
 
 ```bash
-just provision bootstrap <hostname> <target-ip>
+just host bootstrap <hostname> <target-ip>
 ```
