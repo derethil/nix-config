@@ -93,6 +93,7 @@
               darkreader
               i-dont-care-about-cookies
               improved-tube
+              karakeep
               private-relay
               react-devtools
               reduxdevtools

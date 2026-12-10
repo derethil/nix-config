@@ -11,6 +11,7 @@
       self.modules.nixos.dozzle
       self.modules.nixos.gatus
       self.modules.nixos.ingress
+      self.modules.nixos.karakeep
       self.modules.nixos.paperless-ngx
       self.modules.nixos.pocket-id
       self.modules.nixos.prowlarr
