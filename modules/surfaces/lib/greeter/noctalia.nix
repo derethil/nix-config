@@ -19,12 +19,16 @@
     services.displayManager.noctalia-greeter = {
       enable = true;
 
-      settings.cursor = let
-        cursor = config.home-manager.users.${config.internal.primaryUser}.home.pointerCursor;
-      in {
-        inherit (cursor) size;
-        path = "${cursor.package}/share/icons";
-        theme = cursor.name;
+      settings = {
+        cursor = let
+          cursor = config.home-manager.users.${config.internal.primaryUser}.home.pointerCursor;
+        in {
+          inherit (cursor) size;
+          path = "${cursor.package}/share/icons";
+          theme = cursor.name;
+        };
+
+        user.default = config.internal.primaryUser;
       };
     };
   };
