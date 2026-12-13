@@ -361,7 +361,7 @@
           "vesktop"
           "Mattermost.Desktop"
           "bruno"
-          "obsidian"
+          "md.obsidian.Obsidian"
           "steam"
           "org.prismlauncher.PrismLauncher"
           "steam_app_3316541660"
@@ -675,6 +675,41 @@
             settings.layout = "vertical";
             type = "media_player";
           };
+
+          lockscreen-widget-0000000000000009 = {
+            box_height = 144.0;
+            box_width = 192.0;
+            cx = 1411.0;
+            cy = 576.0;
+            enabled = true;
+            output = "DP-2";
+            placement_height = 1440.0;
+            placement_width = 3440.0;
+            rotation = 0.0;
+
+            settings = {
+              background = true;
+              color = "on_surface";
+
+              command = ''
+                noctalia msg caffeine-toggle &&
+                  if systemd-inhibit --list --json=short | jq -e 'any(.[]; .who == "noctalia" and .what == "idle" and .why == "Caffeine" and .mode == "block")' >/dev/null; then
+                    noctalia msg config-set lockscreen_widgets.widget.lockscreen-widget-0000000000000009.settings.glyph "'caffeine-on'" &&
+                      noctalia msg config-set lockscreen_widgets.widget.lockscreen-widget-0000000000000009.settings.color "'primary'"
+                  else
+                    noctalia msg config-set lockscreen_widgets.widget.lockscreen-widget-0000000000000009.settings.glyph "'caffeine-off'" &&
+                      noctalia msg config-set lockscreen_widgets.widget.lockscreen-widget-0000000000000009.settings.color "'on_surface'"
+                  fi
+              '';
+
+              glyph = "caffeine-off";
+              hover_background = "surface_container";
+              label = "";
+              variant = "default";
+            };
+
+            type = "button";
+          };
         };
 
         widget_order = [
@@ -683,6 +718,7 @@
           "lockscreen-widget-0000000000000003"
           "lockscreen-widget-0000000000000007"
           "lockscreen-widget-0000000000000008"
+          "lockscreen-widget-0000000000000009"
         ];
       };
 
