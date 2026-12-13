@@ -763,6 +763,7 @@
           speed = 1.25;
         };
 
+        app_icon_source = "desktop";
         avatar_path = "";
         button_borders = true;
         card_borders = true;
@@ -880,10 +881,7 @@
         screenshot = {
           annotate = false;
           append_mode_suffix = true;
-          close_on_copy = true;
-          close_on_save = true;
           confirm_region = true;
-          copy_on_close = false;
           copy_to_clipboard = true;
           directory = "/home/derethil/Pictures/screenshots";
           filename_pattern = "";
@@ -1303,7 +1301,6 @@
 
           hidden = [
             "easyeffects"
-            "librepods"
           ];
 
           type = "tray";
