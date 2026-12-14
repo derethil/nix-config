@@ -18,8 +18,8 @@
   chromeDigest = "sha256:c3c6c4c0ec25cc0a843bbf3bc92f51f6c4ba0bbf2bbcbef97854fc83cf88196d";
 
   meiliImage = "docker.io/getmeili/meilisearch";
-  meiliVersion = "v1.55.0";
-  meiliDigest = "sha256:ff546679970126f8822e15d1b6a06bfbff1f2ce2e43f810cfb5258012f92de5c";
+  meiliVersion = "v1.60.1";
+  meiliDigest = "sha256:886ac790377daf1aa13a837c59591bd763c3d4917c22e098fa86d684dfdba9e3";
 
   inherit (self.lib.podman) svc user volume;
 in {
