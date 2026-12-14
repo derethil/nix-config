@@ -3,8 +3,8 @@
   hostPort = 20100;
 
   appImage = "ghcr.io/advplyr/audiobookshelf";
-  appVersion = "2.38.0";
-  appDigest = "sha256:60064c23f32fd9099fd39e82c5132c51701d1221135bbca04cd099b589e1edc3";
+  appVersion = "2.39.0";
+  appDigest = "sha256:2a75a62a6f03133ec03a9464f925269fb97c9ccc2d044a469641d79297cf10ed";
 
   inherit (self.lib.podman) svc volume;
 in {

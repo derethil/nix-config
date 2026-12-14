@@ -10,16 +10,16 @@
   containerPort = 8000;
 
   appImage = "ghcr.io/paperless-ngx/paperless-ngx";
-  appVersion = "3.5.1";
-  appDigest = "sha256:8508853b8a0f8394074260957d0be186c8c64f346973b24a7583de4580f306b9";
+  appVersion = "3.6.0";
+  appDigest = "sha256:1b19c2776eac9188d3ce2dde9795ef97260c190ba8ad5abf77a3f8a74e2125d0";
 
   postgresImage = "docker.io/library/postgres";
   postgresVersion = "19.0-alpine";
-  postgresDigest = "sha256:cac45fb483caee3668946088a1c0532db89d5285c28dbfeac889b4068296e06f";
+  postgresDigest = "sha256:5ff02674c0b20dbb699e58729e56619dec69c9f3f691f303b629c0326f552c89";
 
   valkeyImage = "docker.io/valkey/valkey";
-  valkeyVersion = "9.2.1-alpine";
-  valkeyDigest = "sha256:89a978dab433c98ba6dfcd06cb94a8adb57ccc465306d35e4e03bd3ce5083b66";
+  valkeyVersion = "9.2.2-alpine";
+  valkeyDigest = "sha256:ae04a5023e8dcdcf6aee74542ca38e1e55769bad888e7b2fb99c232b6a63b21a";
 
   inherit (self.lib.podman) svc user volume;
 in {

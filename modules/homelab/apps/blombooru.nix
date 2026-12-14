@@ -10,16 +10,16 @@
   containerPort = 8000;
 
   appImage = "ghcr.io/mrblomblo/blombooru";
-  appVersion = "2.0.0";
-  appDigest = "sha256:c2f52e55b289c6b25edc88bf9b4546319d30278bd207220ffa7b0aa4abfcb6fb";
+  appVersion = "2.1.0";
+  appDigest = "sha256:21593df1f45859aefbeb7d02eda23e96f3577c3c74e74d20fb47aa2f51cf0e65";
 
   postgresImage = "docker.io/library/postgres";
   postgresVersion = "19.0-alpine";
-  postgresDigest = "sha256:cac45fb483caee3668946088a1c0532db89d5285c28dbfeac889b4068296e06f";
+  postgresDigest = "sha256:5ff02674c0b20dbb699e58729e56619dec69c9f3f691f303b629c0326f552c89";
 
   redisImage = "docker.io/library/redis";
-  redisVersion = "8.12.1-alpine";
-  redisDigest = "sha256:87c61606a75b9881ae72965b6c1e3a6d676294877cad108035812c34b06b7434";
+  redisVersion = "8.12.2-alpine";
+  redisDigest = "sha256:7c001f908c1ff6b7cb87fabf75dce17abea4de0f4a4a1e26d94a43a7c2a4ddb2";
 
   inherit (self.lib.podman) svc user volume;
 in {
