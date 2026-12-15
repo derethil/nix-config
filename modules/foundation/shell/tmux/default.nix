@@ -50,9 +50,9 @@
         # Enable Mouse Support
         set -g mouse on
 
-        # Fix Scrolling in Neovim
+        # Forward wheel to apps that handle it themselves (nvim, codex, claude-code), else enter copy-mode
         bind -n WheelUpPane {
-            if -F '#{==:#{window_name},nvim}' {
+            if -F '#{||:#{pane_in_mode},#{mouse_any_flag},#{alternate_on}}' {
                 send-keys -M
             } {
                 copy-mode -e
