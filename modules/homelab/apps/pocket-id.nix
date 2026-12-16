@@ -7,8 +7,8 @@
   hostPort = 20060;
 
   appImage = "ghcr.io/pocket-id/pocket-id";
-  appVersion = "v2.19.3";
-  appDigest = "sha256:189e03bb73bb86d7108fe81cbe2237c408cff2176b14cd7a39cc12a2ee8b2762";
+  appVersion = "v3.1.0";
+  appDigest = "sha256:89d9e93bd17d938421e803efa8b36053586718e261dcb4417be010abb823d958";
 
   postgresImage = "docker.io/library/postgres";
   postgresVersion = "19.0-alpine";
@@ -81,6 +81,7 @@ in {
             POSTGRES_USER=pocketid
             POSTGRES_PASSWORD=${config.sops.placeholder."serve/pocket_id/postgres_password"}
             DB_CONNECTION_STRING=postgres://pocketid:${config.sops.placeholder."serve/pocket_id/postgres_password"}@localhost:5432/pocketid
+            SMTP_ENABLED=true
           '';
           owner = user;
         };
@@ -113,7 +114,6 @@ in {
 
         pocket-id-web = {
           containerConfig = {
-            addCapabilities = ["CHOWN" "SETGID" "SETUID"];
             dropCapabilities = ["ALL"];
             environmentFiles = [envFile];
 
@@ -127,7 +127,11 @@ in {
             noNewPrivileges = true;
             pod = pods.pocket-id.ref;
             pull = "newer";
-            volumes = ["pocket-id-data:/app/data"];
+
+            volumes = [
+              "pocket-id-data:/app/data"
+              "pocket-id-cache:/app/cache"
+            ];
           };
 
           serviceConfig.Restart = "always";
@@ -146,6 +150,7 @@ in {
       };
 
       volumes = {
+        pocket-id-cache = {};
         pocket-id-data = {};
         pocket-id-db = {};
       };
