@@ -11,7 +11,7 @@
           datasource = "github-releases";
           extractVersion = "^v(?<version>.+)$";
           packageName = "nab138/iloader";
-          version = "2.4.4";
+          version = "2.4.5";
           versioning = "semver";
         };
 
@@ -20,19 +20,19 @@
         sources = {
           aarch64-darwin = {
             # regen-hash-url: packages.aarch64-darwin.iloader.src.url
-            hash = "sha256-duK3Sx05DU2Emj6RBKzE3+b+2leUe5xhTOQtPthpxk8=";
+            hash = "sha256-YwLp9IZxx05aFRtttF9G3DuAftSoIbl88Ur8380/5YA=";
             url = "https://github.com/nab138/iloader/releases/download/v${version}/iloader-darwin-universal.app.tar.gz";
           };
 
           aarch64-linux = {
             # regen-hash-url: packages.aarch64-linux.iloader.src.url
-            hash = "sha256-bqoZMZS9lZVHfbWa8ZeqH7xzliBftHPsF4D6MtUHsxE=";
+            hash = "sha256-LHMZd/rCNHZ2AsOPNoKUpKhVl7fosoz/nndEgMQ6VRo=";
             url = "https://github.com/nab138/iloader/releases/download/v${version}/iloader-linux-aarch64.AppImage";
           };
 
           x86_64-linux = {
             # regen-hash-url: packages.x86_64-linux.iloader.src.url
-            hash = "sha256-KQXfXdnrRmA7KsIUiJJYwRCW+SFqramtWnot4mWyKeo=";
+            hash = "sha256-I+UxwORyY1Y0OztwmpPFOivVGTGHtP5yC90lX6aVKuE=";
             url = "https://github.com/nab138/iloader/releases/download/v${version}/iloader-linux-amd64.AppImage";
           };
         };
