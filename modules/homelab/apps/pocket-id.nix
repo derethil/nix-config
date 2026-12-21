@@ -7,12 +7,12 @@
   hostPort = 20060;
 
   appImage = "ghcr.io/pocket-id/pocket-id";
-  appVersion = "v3.1.0";
-  appDigest = "sha256:89d9e93bd17d938421e803efa8b36053586718e261dcb4417be010abb823d958";
+  appVersion = "v3.3.0";
+  appDigest = "sha256:61e663242502fd0db1207219b3837ac08e6cfa3b82c5391b22852a5fd758aa75";
 
   postgresImage = "docker.io/library/postgres";
   postgresVersion = "19.0-alpine";
-  postgresDigest = "sha256:5ff02674c0b20dbb699e58729e56619dec69c9f3f691f303b629c0326f552c89";
+  postgresDigest = "sha256:6b82e2d3451fb17269ec8993e3aaad8e02f8d729c8c207a0a3cb83a3e938b6b8";
 
   inherit (self.lib.podman) svc user volume;
 in {

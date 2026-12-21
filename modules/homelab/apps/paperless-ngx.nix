@@ -10,12 +10,12 @@
   containerPort = 8000;
 
   appImage = "ghcr.io/paperless-ngx/paperless-ngx";
-  appVersion = "3.6.0";
-  appDigest = "sha256:1b19c2776eac9188d3ce2dde9795ef97260c190ba8ad5abf77a3f8a74e2125d0";
+  appVersion = "3.6.2";
+  appDigest = "sha256:c73251886e7a45378371a3995a8dd29868e2e0473b02caf8c1da40f24df52628";
 
   postgresImage = "docker.io/library/postgres";
   postgresVersion = "19.0-alpine";
-  postgresDigest = "sha256:5ff02674c0b20dbb699e58729e56619dec69c9f3f691f303b629c0326f552c89";
+  postgresDigest = "sha256:6b82e2d3451fb17269ec8993e3aaad8e02f8d729c8c207a0a3cb83a3e938b6b8";
 
   valkeyImage = "docker.io/valkey/valkey";
   valkeyVersion = "9.2.2-alpine";

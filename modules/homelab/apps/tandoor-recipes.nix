@@ -10,12 +10,12 @@
   containerPort = 8080;
 
   appImage = "docker.io/vabene1111/recipes";
-  appVersion = "2.7.9";
-  appDigest = "sha256:a131a8a43fa3811c1e5127f73059c95324c0fd6208564f29f2109fd5b2b84424";
+  appVersion = "2.7.10";
+  appDigest = "sha256:474a7e8e8421f146b4041370ae848b203bbd652b7a238a876d7daee69a32477c";
 
   postgresImage = "docker.io/library/postgres";
   postgresVersion = "19.0-alpine";
-  postgresDigest = "sha256:5ff02674c0b20dbb699e58729e56619dec69c9f3f691f303b629c0326f552c89";
+  postgresDigest = "sha256:6b82e2d3451fb17269ec8993e3aaad8e02f8d729c8c207a0a3cb83a3e938b6b8";
 
   inherit (self.lib.podman) svc user volume;
 in {
