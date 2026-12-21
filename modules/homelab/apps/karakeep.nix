@@ -15,11 +15,11 @@
 
   chromeImage = "ghcr.io/karakeep-app/karakeep-chrome";
   chromeVersion = "release";
-  chromeDigest = "sha256:c3c6c4c0ec25cc0a843bbf3bc92f51f6c4ba0bbf2bbcbef97854fc83cf88196d";
+  chromeDigest = "sha256:262d67285177e3cb00dd3746a5eb863330847f4826fb1888624396eeea6a78fc";
 
   meiliImage = "docker.io/getmeili/meilisearch";
-  meiliVersion = "v1.60.1";
-  meiliDigest = "sha256:886ac790377daf1aa13a837c59591bd763c3d4917c22e098fa86d684dfdba9e3";
+  meiliVersion = "v1.60.2";
+  meiliDigest = "sha256:b157ba34b1b66bd0a9bfe88a67b50bcd75048a33eea23d5b3a421b42de9fcc64";
 
   inherit (self.lib.podman) svc user volume;
 in {

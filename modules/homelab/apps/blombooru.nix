@@ -15,7 +15,7 @@
 
   postgresImage = "docker.io/library/postgres";
   postgresVersion = "19.0-alpine";
-  postgresDigest = "sha256:5ff02674c0b20dbb699e58729e56619dec69c9f3f691f303b629c0326f552c89";
+  postgresDigest = "sha256:6b82e2d3451fb17269ec8993e3aaad8e02f8d729c8c207a0a3cb83a3e938b6b8";
 
   redisImage = "docker.io/library/redis";
   redisVersion = "8.12.2-alpine";
