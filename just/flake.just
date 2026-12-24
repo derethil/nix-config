@@ -58,7 +58,7 @@ graph hostname=`hostname`:
 [arg("amend", long="amend", short="a", value="true", help="Amend the last commit instead of creating a new one")]
 update input amend="false":
     nix flake update {{ input }}
-    @if ! git diff flake.lock --quiet; then \
+    @if ! git diff --quiet -- flake.lock; then \
         if [ "{{ amend }}" = "true" ]; then \
             git commit --amend --no-edit -- flake.lock; \
         else \
