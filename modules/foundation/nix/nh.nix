@@ -28,6 +28,8 @@
         script = "${lib.getExe pkgs.nh} clean all --keep-since 7d --keep 3";
 
         serviceConfig = {
+          # launchd's default PATH lacks nix, which makes nh abort before cleaning
+          EnvironmentVariables.PATH = lib.makeBinPath [config.nix.package pkgs.coreutils] + ":/usr/bin:/bin:/usr/sbin:/sbin";
           Label = "nh-clean";
           LowPriorityBackgroundIO = true;
           LowPriorityIO = true;
