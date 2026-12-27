@@ -1,15 +1,15 @@
 {
   flake.modules = {
     nixos.devenv = {pkgs, ...}: {
-      environment.systemPackages = [pkgs.unstable.devenv];
+      environment.systemPackages = [pkgs.devenv];
     };
 
     darwin.devenv = {pkgs, ...}: {
-      environment.systemPackages = [pkgs.unstable.devenv];
+      environment.systemPackages = [pkgs.devenv];
     };
 
     homeManager.devenv = {pkgs, ...}: {
-      home.packages = [pkgs.unstable.devenv];
+      home.packages = [pkgs.devenv];
     };
   };
 }
