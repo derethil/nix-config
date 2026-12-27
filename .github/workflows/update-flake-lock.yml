@@ -33,7 +33,7 @@ jobs:
         uses: DeterminateSystems/update-flake-lock@da03c0f078bc4b2c37ee4f7e072d34bf8f188bb3 # v29
         with:
           token: ${{ secrets.GH_TOKEN_FOR_FLAKE_UPDATE }}
-          branch: renovate/update-lockfiles
+          branch: automation/update-lockfiles
           commit-msg: "chore(deps): update lockfiles"
           pr-title: "chore(deps): update lockfiles"
           git-author-name: "renovate[bot]"
