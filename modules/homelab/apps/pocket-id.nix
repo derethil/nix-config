@@ -7,8 +7,8 @@
   hostPort = 20060;
 
   appImage = "ghcr.io/pocket-id/pocket-id";
-  appVersion = "v3.3.0";
-  appDigest = "sha256:61e663242502fd0db1207219b3837ac08e6cfa3b82c5391b22852a5fd758aa75";
+  appVersion = "v3.5.0";
+  appDigest = "sha256:020da8d8b8c851c068fde0aa57940dd4cf85570d0970288fe6b838870b54b72b";
 
   postgresImage = "docker.io/library/postgres";
   postgresVersion = "19.0-alpine";

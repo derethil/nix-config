@@ -10,8 +10,8 @@
   hostPort = 20110;
 
   appImage = "ghcr.io/amir20/dozzle";
-  appVersion = "v11.6.4";
-  appDigest = "sha256:0e06cdeceaeae483ef5cbd373f1350a129fc4e69d32b6e4c3248017694ca7d52";
+  appVersion = "v11.6.7";
+  appDigest = "sha256:2bfe2e4a8616969a5a6e640a9c56919b11ac10257537d05ce4d250fede45a4b9";
 
   groupLabel = "dev.dozzle.group";
 in {
