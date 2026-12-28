@@ -8,7 +8,7 @@
 
   appImage = "lscr.io/linuxserver/sabnzbd";
   appVersion = "5.2.0";
-  appDigest = "sha256:21977cca8cc4a4ff31b0c0ae1469bc31d2c3b4265f9a9ad74186e40c8efde850";
+  appDigest = "sha256:361b58afad0cd626c467b70ee96380e8d06b7770146d5013271245fa3cc9590a";
 
   puid = "1000";
   pgid = "1000";

@@ -10,8 +10,8 @@
   containerPort = 3000;
 
   appImage = "ghcr.io/bookorbit/bookorbit";
-  appVersion = "3.13.0";
-  appDigest = "sha256:35efa51e56a50dc37df2d864da497395f3900cf8dd747ce8d8dc12e721b3d898";
+  appVersion = "3.14.0";
+  appDigest = "sha256:7311c33f36776d505b85e865b7a79e34590bfc9bdba1c02e2b87ee817ea067e4";
 
   postgresImage = "docker.io/pgvector/pgvector";
   postgresVersion = "0.8.7-pg19";
