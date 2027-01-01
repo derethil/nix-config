@@ -42,7 +42,7 @@ in {
 
         package = pkgs.caddy.withPlugins {
           # regen-hash: nixosConfigurations.feldspar.config.services.caddy.package.src
-          hash = "sha256-NhiyQOnW47IQJ+xoLcd/cRJd/P0FAdiLxdPgO/ctqe4=";
+          hash = "sha256-PzRpHJHZwpUiXvdSJ6Oo1de1mRSeAIbntsixBk+eisY=";
 
           plugins = [
             "github.com/${cloudflarePlugin.packageName}@${cloudflarePlugin.version}"
